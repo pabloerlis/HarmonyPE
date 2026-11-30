@@ -35,3 +35,15 @@ const progression=[{notes:[60,64,67]},{notes:[59,64,67]},{notes:[60,64,67,71]}];
 assert.equal(G.matrix(progression,"pc")[0][2],null);assert.equal(G.matrix(progression,"register")[0][2],null);assert.equal(G.matrix(progression,"jaccard")[0][2],.25);
 const points=G.trajectory(progression,3);assert.equal(points.length,3);for(let i=0;i<3;i++){const v=G.fourier(progression[i].notes)[2];assert(Math.abs(Math.hypot(points[i].x,points[i].y)-v.magnitude)<1e-10);}assert.deepEqual(G.trajectory(progression,0),[]);
 console.log("Progression geometry: symmetric metrics, cardinality, register motion and complex trajectories passed.");
+
+assert.equal(G.cubeNodes.length,28);assert.equal(new Set(G.cubeNodes.map(c=>G.pcs(c.notes).join())).size,28);
+assert.equal(G.cubeEdges.length,48);
+for(const [a,b] of G.cubeEdges)assert.equal(G.distance(G.cubeNodes[a].notes,G.cubeNodes[b].notes),1);
+for(const c of G.cubeNodes){assert.equal(G.cubeIdentify(c.notes),c.id);assert.equal(G.cubeEdges.filter(e=>e.includes(c.id)).length,c.quality==="aug"?6:3);
+ for(const dest of G.cubeNodes){const path=G.cubePath(c.id,dest.id);assert(path);assert.equal(path[0],c.id);assert.equal(path.at(-1),dest.id);for(let i=1;i<path.length;i++)assert(G.cubeEdges.some(([a,b])=>a===path[i-1]&&b===path[i]||b===path[i-1]&&a===path[i]));}}
+assert.equal(G.cubeIdentify([0,4,7,11]),null);
+assert.equal(G.cubeIdentify([4,8,12]),24);
+assert.equal(new Set(G.torusNodes.map(n=>n.pc)).size,12);assert.equal(G.torusEdges.length,36);assert.equal(new Set(G.torusEdges.map(e=>[e.from,e.to].sort((a,b)=>a-b).join())).size,36);
+for(const e of G.torusEdges)assert.equal(G.mod(G.torusNodes[e.to].pc-G.torusNodes[e.from].pc),e.interval);
+for(const n of G.torusNodes){const a=G.torusPoint(n.u,n.v,20,50);for(const [du,dv] of [[4,0],[0,3]]){const b=G.torusPoint(n.u+du,n.v+dv,20,50);for(const k of ["x","y","depth"])assert(Math.abs(a[k]-b[k])<1e-9);}}
+console.log("Cube Dance: 28 distinct vertices, 48 edges, connectivity; torus: 12 pitch classes, 36 edges, periodic embedding passed.");

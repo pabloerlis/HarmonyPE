@@ -48,3 +48,6 @@ Registrar motivo, impacto, alternativa e validação de decisões arquiteturais.
 
 ### LAB 0.2.4
 - [ ] Matriz de três métricas, trajetórias complexas e condução MIDI entre pares da progressão original ou atual; testes de invariantes adicionados, validação no aparelho pendente.
+
+### LAB 0.2.5
+- [ ] Cube Dance com 28 vértices, 48 arestas e caminhos mínimos; toro harmônico rotativo com 12 classes e 36 arestas; testes matemáticos adicionados, validação no aparelho pendente.

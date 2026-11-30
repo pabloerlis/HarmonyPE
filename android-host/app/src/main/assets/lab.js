@@ -97,7 +97,7 @@ window.harmonyFeedbackContext=()=>({
  mapSound, pianoStart:start, selectedMap:activeMap?{label:activeMap.label,family:activeMap.family,degree:activeMap.degree}:null
 });
 
-window.HarmonyProgressionAudio={selection:()=>({notes:[...selection],preferred:activeMap}),load:c=>{selection=new Set(c.notes);activeMap=null;start=Math.max(0,Math.min(96,Math.floor(Math.min(...c.notes)/12)*12));render();},play:(ns,duration)=>audio.play(ns,"progression",duration).catch(()=>false),stop:()=>audio.stop("progression")};
+window.HarmonyProgressionAudio={selection:()=>({notes:[...selection],preferred:activeMap}),load:c=>{selection=new Set(c.notes);activeMap=null;if(c.notes.length)start=Math.max(0,Math.min(96,Math.floor(Math.min(...c.notes)/12)*12));render();},play:(ns,duration)=>audio.play(ns,"progression",duration).catch(()=>false),stop:()=>audio.stop("progression")};
 window.HarmonyGeometryAudio={play:ns=>audio.play(ns,"geometry").catch(()=>false),stop:()=>audio.stop("geometry")};
 const baseFeedbackContext=window.harmonyFeedbackContext;
 window.harmonyFeedbackContext=()=>({...baseFeedbackContext(),progression:window.harmonyProgressionContext?.()||null});

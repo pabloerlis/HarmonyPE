@@ -1,5 +1,5 @@
 {
-  "version": "0.2.4",
+  "version": "0.2.5",
   "minHost": 3,
-  "notes": "Geometria de progressões: matriz de três métricas, trajetórias complexas Fourier e condução de vozes por registro MIDI, com comparação atual/original."
+  "notes": "Cube Dance (28 acordes, caminhos mínimos) e toro harmônico rotativo com seleção de notas e conexões por terças e quintas."
 }

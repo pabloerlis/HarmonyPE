@@ -47,6 +47,18 @@
  function metric(a,b,kind){if(kind==="register")return registerMatch(a,b)?.cost??null;if(kind==="jaccard")return jaccard(a,b);return distance(a,b);}
  function matrix(seq,kind){return seq.map(a=>seq.map(b=>metric(a.notes,b.notes,kind)));}
  function trajectory(seq,k){if(!Number.isInteger(k)||k<1||k>6)return [];return seq.map(c=>{const v=fourier(c.notes)[k-1];return {x:v.phase===null?0:v.magnitude*Math.cos(v.phase),y:v.phase===null?0:v.magnitude*Math.sin(v.phase)};});}
- const api={mod,pcs,circular,fifths,intervals,fourier,tonnetz,distance,neighbors,triad,identifyTriad,plr,plrPath,transform,canonical,setInfo,zPartners,midi,registerMatch,jaccard,metric,matrix,trajectory};
+ // Cube Dance: 24 major/minor triads and four distinct augmented sets.
+ const cubeNodes=Array.from({length:28},(_,id)=>{const quality=id<24?(id%2?"m":""):"aug",root=id<24?Math.floor(id/2):id-24;
+ return {id,root,quality,notes:(quality==="aug"?[0,4,8]:quality==="m"?[0,3,7]:[0,4,7]).map(n=>48+root+n)};});
+ const cubeEdges=[];for(let i=0;i<28;i++)for(let j=i+1;j<28;j++)if(distance(cubeNodes[i].notes,cubeNodes[j].notes)===1)cubeEdges.push([i,j]);
+ const cubeIdentify=ns=>cubeNodes.find(c=>pcs(c.notes).join()===pcs(ns).join())?.id??null;
+ function cubePath(from,to){if(!cubeNodes[from]||!cubeNodes[to]||!Number.isInteger(from)||!Number.isInteger(to))return null;
+ const queue=[[from]],seen=new Set([from]);for(let i=0;i<queue.length;i++){const path=queue[i],last=path[path.length-1];if(last===to)return path;for(const [a,b] of cubeEdges){const next=a===last?b:b===last?a:null;if(next===null||seen.has(next))continue;seen.add(next);queue.push([...path,next]);}}return null;}
+ // Z4 x Z3 is isomorphic to Z12 under p=3u+4v (mod 12).
+ const torusNodes=Array.from({length:12},(_,i)=>{const u=i%4,v=Math.floor(i/4);return {u,v,pc:mod(3*u+4*v)};});
+ const torusIndex=(u,v)=>((v%3+3)%3)*4+((u%4+4)%4);
+ const torusEdges=torusNodes.flatMap(({u,v},i)=>[[1,0,3],[0,1,4],[1,1,7]].map(([du,dv,interval])=>({from:i,to:torusIndex(u+du,v+dv),du,dv,interval})));
+ function torusPoint(u,v,rotation=0,tilt=35){const a=2*Math.PI*u/4+rotation*Math.PI/180,b=2*Math.PI*v/3,t=tilt*Math.PI/180,R=91,r=36;const x=(R+r*Math.cos(b))*Math.cos(a),y=(R+r*Math.cos(b))*Math.sin(a),z=r*Math.sin(b);return {x,y:y*Math.sin(t)-z*Math.cos(t),depth:y*Math.cos(t)+z*Math.sin(t)};}
+ const api={mod,pcs,circular,fifths,intervals,fourier,tonnetz,distance,neighbors,triad,identifyTriad,plr,plrPath,transform,canonical,setInfo,zPartners,midi,registerMatch,jaccard,metric,matrix,trajectory,cubeNodes,cubeEdges,cubeIdentify,cubePath,torusNodes,torusEdges,torusIndex,torusPoint};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.HarmonyGeometry=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
