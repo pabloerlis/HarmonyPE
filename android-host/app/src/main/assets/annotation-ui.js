@@ -2,7 +2,7 @@
 (function(){
  const $=id=>document.getElementById(id),m=AnnotationModel,overlay=$("markOverlay"),canvas=$("markCanvas"),list=$("markList");
  const NS="http://www.w3.org/2000/svg";
- let points=[],target=null,node=null,active=false,changed=()=>{},frame=0;
+ let points=[],target=null,node=null,active=false,changed=()=>{},frame=0,baseline=[];
  const svg=(tag,attrs,text)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;};
  function locate(){if(!target||!/^[A-Za-z0-9.-]{1,100}$/.test(target.id))return null;return document.querySelector('[data-component="'+target.id+'"]');}
  function rect(){node=locate();return node?.getBoundingClientRect()||null;}
@@ -24,7 +24,7 @@
   $("markCenter").disabled=points.length>=m.MAX;
  }
  function refresh(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;draw();});}
- function emit(){changed();renderList();refresh();}
+ function emit(){if(!active)changed();renderList();refresh();}
  function renderList(){
   list.replaceChildren();
   $("markCount").textContent=points.length+" marcação(ões)";
@@ -33,25 +33,36 @@
    const row=document.createElement("div");row.className="mark-list-row";
    const num=document.createElement("span");num.className="mark-number";num.textContent=i+1;
    const input=document.createElement("input");input.type="text";input.maxLength=180;input.value=p.note;input.placeholder="Observação do ponto "+(i+1);input.setAttribute("aria-label",input.placeholder);
-   input.addEventListener("input",()=>{points=m.edit(points,i,input.value);changed();});
+   input.addEventListener("input",()=>{points=m.edit(points,i,input.value);if(!active)changed();});
    const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remover marcação "+(i+1));remove.onclick=()=>{points=points.filter((_,j)=>j!==i);emit();};
    row.append(num,input,remove);list.append(row);
   });
  }
- function close(){if(!active)return;active=false;overlay.hidden=true;document.body.classList.remove("mark-active");if(frame)cancelAnimationFrame(frame);frame=0;$("inspectSheet").classList.remove("marking-hidden");$("markStart").focus();}
+ function finish(accepted){
+  if(!active)return;
+  points=m.finishSession(baseline,points,accepted);
+  baseline=[];active=false;overlay.hidden=true;document.body.classList.remove("mark-active");
+  if(frame)cancelAnimationFrame(frame);frame=0;
+  $("inspectSheet").classList.remove("marking-hidden");renderList();
+  if(accepted===true)changed();
+  $("markStart").focus();
+ }
+ function close(){finish(false);}
  function start(){
+  if(active)return;
   node=locate();if(!node){$("markCount").textContent="Elemento não está visível neste contexto. Selecione-o novamente.";return;}
+  baseline=m.clean(points);
   $("inspectSheet").classList.add("marking-hidden");node.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
-  overlay.hidden=false;document.body.classList.add("mark-active");active=true;refresh();$("markDone").focus();
+  overlay.hidden=false;document.body.classList.add("mark-active");active=true;refresh();$("markCancel").focus();
  }
  function set(next,markers,onChange){close();target=next;points=m.clean(markers);changed=onChange||(()=>{});renderList();}
- $("markStart").onclick=start;$("markDone").onclick=close;
+ $("markStart").onclick=start;$("markCancel").onclick=close;$("markDone").onclick=()=>finish(true);
  $("markUndo").onclick=()=>{points=points.slice(0,-1);emit();};
  $("markClear").onclick=()=>{points=[];emit();};
  $("markCenter").onclick=()=>{const r=rect();if(r){points=m.add(points,r,r.left+r.width/2,r.top+r.height/2);emit();}};
  canvas.addEventListener("click",e=>{if(!active)return;e.preventDefault();e.stopPropagation();const r=rect();if(r){points=m.add(points,r,e.clientX,e.clientY);emit();}});
  document.addEventListener("keydown",e=>{if(active&&e.key==="Escape"){e.preventDefault();close();}});
  window.addEventListener("resize",refresh);window.addEventListener("scroll",refresh,{passive:true});
- window.HarmonyMarks={set,close,get:()=>m.clean(points),active:()=>active};
+ window.HarmonyMarks={set,close,get:()=>m.clean(active?baseline:points),active:()=>active};
  renderList();
 })();

@@ -11,6 +11,7 @@
  }
  function add(items,rect,x,y){const list=clean(items),p=point(rect,x,y);if(p&&list.length<MAX)list.push(p);return list;}
  function edit(items,i,note){return clean(items).map((p,j)=>j===i?{...p,note:String(note??"").slice(0,180)}:p);}
- const api={MAX,clean,point,add,edit};
+ function finishSession(original,preview,accepted){return clean(accepted===true?preview:original);}
+ const api={MAX,clean,point,add,edit,finishSession};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.AnnotationModel=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

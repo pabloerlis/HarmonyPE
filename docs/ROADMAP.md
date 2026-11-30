@@ -18,7 +18,7 @@ Planejamento adaptável; atualizar este arquivo e o README sempre que uma decis�
 
 ## Fase 3 — Desenvolvimento contextual
 - [ ] Registro de componentes e subelementos, menu contextual e inspeção implementados; edição reversível em tempo real implementada no LAB 0.1.5 (escala visual, deslocamento, opacidade, aplicar/desfazer/padrão); validação no aparelho pendente.
-- [ ] Observação, seleção, rascunho local e cópia JSON implementados; histórico local múltiplo implementado no LAB 0.1.6; marcações numeradas no componente implementadas no LAB 0.1.7, com notas e coordenadas normalizadas; logs e captura de tela pendentes.
+- [ ] Observação, seleção, rascunho local e cópia JSON implementados; histórico local múltiplo implementado no LAB 0.1.6; marcações numeradas no componente implementadas no LAB 0.1.7, com notas e coordenadas normalizadas, cancelamento transacional no LAB 0.1.8; logs e captura de tela pendentes.
 - [ ] Autenticação por token granular em memória, revisão nativa e POST de Issue implementados; fila local múltipla com envio individual e histórico de confirmações implementada no LAB 0.1.6; deduplicação remota e acompanhamento de Issue pendentes.
 - [ ] Validar Issue real com feedback autorizado; estratégia de imagens e automação de agentes separadas.
 

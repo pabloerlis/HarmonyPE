@@ -10,3 +10,15 @@ assert.equal(m.clean([{x:Infinity,y:0},{x:-1,y:0},{x:.3,y:.6,note:"ok"}]).length
 assert.equal(m.add([],r,-2,50).length,0);
 assert.equal(m.clean(JSON.parse(JSON.stringify(p))).length,12);
 console.log("Annotation model: normalized points, bounds, limit, notes, serialization passed.");
+
+// A session is transactional: cancellation must preserve prior points and their notes.
+const original=[{x:.2,y:.3,note:"Anterior"}];
+const preview=m.add(original,r,110,45);
+assert.deepEqual(m.finishSession(original,preview,false),original);
+assert.deepEqual(m.finishSession(original,[],false),original);
+assert.deepEqual(m.finishSession([],preview,false),[]);
+assert.deepEqual(m.finishSession(original,preview,true),preview);
+assert.deepEqual(m.finishSession(original,[],true),[]);
+assert.deepEqual(m.finishSession(original,m.edit(original,0,"Alterado"),false),original);
+assert.notEqual(m.finishSession(original,preview,false)[0],original[0]);
+console.log("Annotation session: cancel, confirm and preservation of prior points passed.");

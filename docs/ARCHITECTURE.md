@@ -65,3 +65,7 @@ Até 50 solicitações locais com ID individual, snapshot harmônico, propriedad
 ## LAB 0.1.7 — marcações gráficas
 
 Overlay SVG temporário sobre o componente real selecionado, com destaque do contorno e até 12 pontos numerados. Coordenadas x/y normalizadas no retângulo visual do componente (0 a 1), nota opcional de até 180 caracteres por ponto. Desfazer último ponto, remover individualmente, limpar e concluir. Pontos preservados no rascunho e na fila de feedback; enviados no campo annotations do JSON existente. Nenhuma captura de tela ou upload de imagem. Sem nova API nativa. Validação de toque no aparelho pendente.
+
+## LAB 0.1.8 — cancelamento de marcações
+
+Sessão temporária com cópia dos pontos anteriores. Cancelar (ou Escape) restaura o estado inicial sem gravar as edições; Concluir confirma os pontos da sessão, inclusive a exclusão intencional. Fechamento programático cancela. O botão Cancelar permanece habilitado mesmo sem pontos. Barra em duas colunas para telas estreitas. Sem alteração de host.

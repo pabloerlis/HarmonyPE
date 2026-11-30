@@ -1,5 +1,5 @@
 {
-  "version": "0.1.7",
+  "version": "0.1.8",
   "minHost": 2,
-  "notes": "Marcações numeradas no componente, notas por ponto, desfazer e coordenadas relativas no JSON do feedback."
+  "notes": "Corrige o modo de marcação: botão Cancelar, saída sem confirmar e preservação dos pontos anteriores. Alterações da sessão só são gravadas ao concluir."
 }
