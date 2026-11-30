@@ -11,9 +11,9 @@ Planejamento adaptável; atualizar este arquivo e o README sempre que uma decis�
 - [ ] Instalar e abrir offline no smartphone; confirmar com usuário.
 
 ## Fase 2 — Atualizações LAB
-- [ ] Manifesto, versão/commit, pacote autocontido, assinatura/hash e versão mínima do host.
-- [ ] Publicação CI e download pelo APK; barra de progresso e changelog.
-- [ ] Aplicação atômica, recuperação, rollback, modo seguro, falhas de rede e pacote adulterado.
+- [ ] Manifesto, versão/commit, pacote autocontido, assinatura/hash e versão mínima do host. Implementado manifesto + SHA-256 + protocolo; assinatura independente pendente.
+- [ ] Publicação CI e download pelo APK; progresso e changelog implementados, validação de ponta a ponta pendente.
+- [ ] Aplicação atômica, recuperação, rollback e modo seguro implementados no código; testes em aparelho e falhas de rede/adulteração pendentes.
 - [ ] Demonstrar atualização visual/algorítmica sem novo APK.
 
 ## Fase 3 — Desenvolvimento contextual

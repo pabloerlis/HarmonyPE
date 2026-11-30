@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'"><title>HarmonyPE Lab</title><link rel="stylesheet" href="lab.css"></head>
 <body><main>
-<header><span class="eyebrow">LABORATÓRIO EXPERIMENTAL</span><h1>HarmonyPE</h1><p>Construtor de acordes · HOST 0.1.2 · LAB embarcado 0.1.2</p></header>
+<header><span class="eyebrow">LABORATÓRIO EXPERIMENTAL</span><h1>HarmonyPE</h1><p>Construtor de acordes · LAB embarcado 0.1.2</p></header>
 <section data-component="chord.builder"><h2 id="chord">Acorde</h2><p id="notes"></p><p id="bass"></p><div class="toolbar"><button id="prev" aria-label="Oitava anterior">− Oitava</button><span id="range"></span><button id="next" aria-label="Próxima oitava">+ Oitava</button></div>
 <div id="piano" aria-label="Piano seletor de duas oitavas" data-component="chord.piano"></div>
 <div class="toolbar"><button id="clear">Limpar</button><button id="example">Exemplo</button><button id="listen">Ouvir acorde</button></div>
@@ -13,5 +13,5 @@
 <svg id="polygon" viewBox="0 0 400 420" role="group" aria-label="Mapa de acordes do campo harmônico e expansões"></svg>
 <p id="mapDetail" class="hint" aria-live="polite">Selecione um acorde no mapa para carregar suas notas no piano.</p>
 <p class="hint">As ligações representam preparação para um grau ou correspondência com o modo paralelo. A posição radial indica categoria, não tensão ou distância matemática.</p></section>
-<section data-component="lab.status"><h2>Estado do laboratório</h2><p>Primeiro protótipo local. Atualização dinâmica e envio contextual ao GitHub ainda não implementados.</p><p class="hint">Sem acesso à rede nesta versão.</p></section>
+<section data-component="lab.status"><h2>Estado do laboratório</h2><p>Use o botão nativo Atualizar para buscar novas versões do laboratório. Feedback contextual ainda não implementado.</p><p class="hint">O laboratório musical funciona offline.</p></section>
 </main><script src="harmonic-map.js"></script><script src="chord-audio.js"></script><script src="lab.js"></script></body></html>

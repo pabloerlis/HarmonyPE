@@ -45,3 +45,7 @@ Fila local com identificador único, tentativas controladas, deduplicação e co
 ## Versionamento e qualidade
 
 Versões HOST e LAB independentes; commit exibido no app; alterações no catálogo com IDs/versionamento. Testes matemáticos, regressões, responsividade, acessibilidade, segurança de updates, recuperação e reprodução sonora. Testar no smartphone antes de considerar entrega validada.
+
+## Implementação do host 0.2.0 — canal experimental
+
+Host Java nativo, interface musical em origem virtual HTTPS exclusivamente local, sem bridge JavaScript, rede bloqueada para conteúdo LAB via interceptação e CSP. O painel nativo consulta releases públicas `lab-vX.Y.Z-RUN` do repositório fixo, baixa manifesto e ZIP por HTTPS com redirecionamentos restritos, verifica SHA-256 e tamanho, extrai somente arquivos planos permitidos com limites, ativa por ponteiro persistente atômico e conserva versão anterior. Modo seguro usa os assets embarcados. CI LAB independente da CI host. Incrementar `distribution/lab-version.json` a cada entrega. **Confiança inicial: HTTPS/GitHub e SHA-256, não assinatura criptográfica independente.** A chave pública e secret de assinatura ainda precisam ser provisionados; não considerar o requisito de assinatura concluído. Não armazenar chaves privadas no repo. Validação no dispositivo, testes de adulteração e recuperação ainda pendentes.

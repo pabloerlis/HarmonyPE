@@ -1,0 +1,34 @@
+name: Publish LAB bundle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android-host/app/src/main/assets/**'
+      - 'distribution/lab-version.json'
+      - '.github/workflows/lab.yml'
+permissions:
+  contents: write
+concurrency:
+  group: publish-lab
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test LAB
+        run: |
+          node --check android-host/app/src/main/assets/lab.js
+          node android-host/tests/harmonic-map.test.js
+          node android-host/tests/chord-audio.test.js
+      - name: Package LAB
+        run: python3 distribution/package-lab.py
+      - name: Publish LAB
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(python3 -c 'import json; print(json.load(open("dist-lab/manifest.json"))["version"])')
+          TAG="lab-v${VERSION}-${GITHUB_RUN_ID}"
+          gh release create "$TAG" dist-lab/manifest.json dist-lab/lab.zip --target "$GITHUB_SHA" --title "HarmonyPE LAB $VERSION" --notes "Atualização do laboratório. Instale pelo botão Atualizar do hospedeiro." --prerelease
