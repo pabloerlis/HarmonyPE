@@ -23,3 +23,5 @@
 #geometryGraph{width:100%;height:auto;display:block;max-height:440px}.geo-node{cursor:pointer;outline:none}.geo-node:focus-visible circle{stroke:#fbbf24;stroke-width:3}#geometryTitle{margin:8px 0;color:#5eead4}#geometryChord{color:#cbd5e1}
 
 #geometryTargetRow[hidden]{display:none}
+
+#geometryProgressionControls[hidden],#geometryMetricRow[hidden],#geometryKRow[hidden],#geometryPairRow[hidden]{display:none}#geometryPairDetail{min-height:1em}#geometryGraph g[role=button]{cursor:pointer}#geometryGraph g[role=button]:focus-visible{outline:2px solid #fbbf24}

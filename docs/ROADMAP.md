@@ -45,3 +45,6 @@ Registrar motivo, impacto, alternativa e validação de decisões arquiteturais.
 
 ### LAB 0.2.3
 - [ ] Atlas ampliado com PLR e caminho mínimo, simetrias T/I, classes Z-relacionadas e fases DFT. Testes matemáticos adicionados; publicação e validação Android pendentes.
+
+### LAB 0.2.4
+- [ ] Matriz de três métricas, trajetórias complexas e condução MIDI entre pares da progressão original ou atual; testes de invariantes adicionados, validação no aparelho pendente.

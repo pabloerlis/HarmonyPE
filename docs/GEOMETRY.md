@@ -27,3 +27,9 @@ Não confundir métricas geométricas com percepção universal de consonância 
 - Conjuntos: representante lexicográfico de toda a órbita T/I (não denominado forma prima de Forte ou Rahn). Exibe complemento, cardinalidade da órbita, estabilizadores T/I e classes Z-relacionadas entre cardinalidades 4–8, computadas por enumeração dos 4096 subconjuntos. As alternativas são tocáveis. Fonte: https://viva.pressbooks.pub/openmusictheory/chapter/set-class-and-prime-form/
 - Fourier: seis planos complexos normalizados, fase em graus com convenção exp(-iθ). Fase não definida para coeficiente nulo. Fonte: https://open.bu.edu/items/80fd52de-5afa-4657-845a-57e5ad504d2c
 - O áudio do atlas possui identificador próprio, de modo que silenciar o atlas não interrompe diretamente fontes distintas.
+
+## LAB 0.2.4 — Geometria de progressões
+- Matriz simétrica para sequência atual ou original (até 24 acordes), com três métricas: distância circular por atribuição de classes (mesma cardinalidade, até seis classes), custo MIDI absoluto por pareamento ordenado (mesmo número de notas), e distância de Jaccard (1 - |A∩B|/|A∪B|, inclusive cardinalidades diferentes). Escala de cor independente por matriz; comparar valores numéricos, não intensidade entre matrizes.
+- Trajetória complexa de Fourier: F_k normalizado para cada acorde, k=1..6; segmentos temporais conectam coeficientes. Pontos coincidentes agrupados, toque alterna exemplos. Não é uma representação de duração, tensão ou trajetória acústica.
+- Condução por registro MIDI: correspondência ordenada em uma dimensão minimiza custo L1 entre listas de mesma cardinalidade. O pareamento não prova identidade de voz, não aplica restrições contrapontísticas; não atribui vozes para cardinalidades diferentes.
+- Fonte das visualizações: cópia das progressões existentes, sem alterar a sequência original ao ouvir gráficos. Nenhum modelo externo ou dependência adicional.

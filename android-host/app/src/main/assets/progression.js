@@ -22,6 +22,7 @@
   $("progLeft").disabled=selected<=0;$("progRight").disabled=selected<0||selected>=seq.length-1;
   $("progUndo").disabled=!undo.length;$("progPlay").disabled=!seq.length;$("progOriginal").disabled=!original.length;$("progReference").disabled=!seq.length;
   $("progReferenceText").textContent=original.length?"Original: "+original.map(c=>c.label).join(" – "):"Guarde uma referência antes de experimentar as substituições.";
+  window.harmonyGeometryProgressionChanged?.();
   const out=$("progSuggestions");out.replaceChildren();
   if(!c)return;
   const alternatives=R.suggestions(c,Number($("tonic").value),$("mode").value,c.melody);
@@ -56,6 +57,7 @@
  $("progMelody").onchange=()=>{if(selected>=0)change(()=>{seq[selected].melody=$("progMelody").value==="none"?null:Number($("progMelody").value);});};
  for(const id of ["tonic","mode"])$(id).addEventListener("change",draw);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+ window.harmonyGeometryProgressions=()=>({current:clone(seq),original:clone(original)});
  window.harmonyProgressionContext=()=>({sequence:seq.map(c=>({label:c.label,notes:c.notes,melody:c.melody,beats:R.normalizeBeats(c.beats)})),selected,bpm,loop});
  draw();
 })();

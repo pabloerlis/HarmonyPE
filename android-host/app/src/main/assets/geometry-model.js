@@ -40,6 +40,13 @@
  }
  const key=canonical(p).join();return (catalog.get(p.length+":"+intervals(p).join())||[]).filter(c=>c.join()!==key).map(c=>c.slice());
  }
- const api={mod,pcs,circular,fifths,intervals,fourier,tonnetz,distance,neighbors,triad,identifyTriad,plr,plrPath,transform,canonical,setInfo,zPartners};
+ // On the MIDI line, sorted matching minimizes total absolute movement.
+ function midi(ns){return ns.filter(n=>Number.isInteger(n)&&n>=0&&n<=127).slice().sort((a,b)=>a-b);}
+ function registerMatch(a,b){a=midi(a);b=midi(b);if(!a.length||a.length!==b.length)return null;const moves=a.map((from,i)=>({from,to:b[i],delta:b[i]-from}));return {moves,cost:moves.reduce((s,m)=>s+Math.abs(m.delta),0)};}
+ function jaccard(a,b){a=pcs(a);b=pcs(b);const union=new Set([...a,...b]).size;return union?1-a.filter(n=>b.includes(n)).length/union:0;}
+ function metric(a,b,kind){if(kind==="register")return registerMatch(a,b)?.cost??null;if(kind==="jaccard")return jaccard(a,b);return distance(a,b);}
+ function matrix(seq,kind){return seq.map(a=>seq.map(b=>metric(a.notes,b.notes,kind)));}
+ function trajectory(seq,k){if(!Number.isInteger(k)||k<1||k>6)return [];return seq.map(c=>{const v=fourier(c.notes)[k-1];return {x:v.phase===null?0:v.magnitude*Math.cos(v.phase),y:v.phase===null?0:v.magnitude*Math.sin(v.phase)};});}
+ const api={mod,pcs,circular,fifths,intervals,fourier,tonnetz,distance,neighbors,triad,identifyTriad,plr,plrPath,transform,canonical,setInfo,zPartners,midi,registerMatch,jaccard,metric,matrix,trajectory};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.HarmonyGeometry=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

@@ -11,6 +11,9 @@
  plr:["Transformações PLR","P (paralela), L (troca de sensível) e R (relativa) conservam duas classes de altura. Escolha uma tríade maior/menor e um destino para encontrar um caminho mínimo em número de operações."],
  sets:["Conjuntos e simetrias","Representante canônico lexicográfico da órbita T/I, complemento cromático, simetrias e conjuntos Z-relacionados (mesmo vetor intervalar, outra classe T/I)."],
  phases:["Fases de Fourier","Seis planos complexos independentes: raio = magnitude normalizada, ângulo = fase da DFT com expoente negativo. A fase é indefinida quando a magnitude é zero."],
+ matrix:["Matriz de distâncias da progressão","Compare todos os pares da sequência. Células claras indicam maior distância relativa à escala exibida. Um traço indica métrica indisponível. Toque em uma célula para inspecionar o par."],
+ trajectory:["Trajetória de Fourier","Cada ponto é o coeficiente complexo normalizado de um acorde; as setas/segmentos ligam posições consecutivas da progressão. Escolha k para analisar diferentes periodicidades."],
+ register:["Condução de vozes por registro","Altura vertical = número MIDI. Atribuição por ordem de altura minimiza a soma dos deslocamentos absolutos entre acordes de mesma quantidade de notas; não é análise de identidade das vozes."],
  distance:["Vizinhança por condução de vozes","Alternativas de mesma quantidade de classes distintas (até seis), ordenadas pela soma mínima de deslocamentos circulares em semitons. Não considera oitavas, duplicações, função ou melodia."]
  };
  const s=$("geometryGraph"),view=$("geometryView");let sound=true;
@@ -73,9 +76,46 @@
   text(cx,cy-r-9,"k"+v.k,{"font-weight":700,fill:C.active});add("circle",{cx,cy,r,fill:"none",stroke:C.line});line([cx-r,cy],[cx+r,cy]);line([cx,cy-r],[cx,cy+r]);add("circle",{cx,cy,r:2,fill:C.muted});
   if(v.phase!==null){const x=cx+r*v.magnitude*Math.cos(v.phase),y=cy-r*v.magnitude*Math.sin(v.phase);line([cx,cy],[x,y],{stroke:C.active,"stroke-width":2});add("circle",{cx:x,cy:y,r:4,fill:C.accent});}
   text(cx,cy+r+16,"|F| "+v.magnitude.toFixed(3),{"font-size":10});text(cx,cy+r+31,v.phase===null?"fase —":(v.phase*180/Math.PI).toFixed(1)+"°",{"font-size":10,fill:C.muted});});}
+ const progressionModes=new Set(["matrix","trajectory","register"]);
+ function progression(){return window.harmonyGeometryProgressions?.()||{current:[],original:[]};}
+ function getSeq(){return progression()[$("geometrySource").value]||[];}
+ function preview(c){activate(c);}
+ function clickable(g,fn){g.addEventListener("click",fn);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn();}});}
+ function noSequence(){text(180,143,"Nenhuma progressão disponível",{fill:C.muted});text(180,164,"Adicione acordes no editor ou carregue o exemplo.",{"font-size":10,fill:C.muted});}
+ function matrixGraph(seq){
+  const kind=$("geometryMetric").value,mat=G.matrix(seq,kind),n=seq.length,size=Math.min(43,270/n),left=56,top=31,max=Math.max(kind==="jaccard"?1:0,...mat.flat().filter(Number.isFinite),1);
+  const fmt=v=>v===null?"—":kind==="jaccard"?v.toFixed(2):String(v);
+  for(let i=0;i<n;i++){text(left+(i+.5)*size,top-7,String(i+1),{"font-size":Math.min(11,size*.65),fill:C.muted});text(left-8,top+(i+.5)*size+3,String(i+1),{"text-anchor":"end","font-size":Math.min(11,size*.65),fill:C.muted});}
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=mat[i][j],x=left+j*size,y=top+i*size,g=add("g",{role:"button",tabindex:n<=12?0:-1,"aria-label":(i+1)+" "+seq[i].label+" para "+(j+1)+" "+seq[j].label+": "+fmt(v),"data-component":"geometry.matrix."+i+"."+j});
+   add("rect",{x,y,width:size-1,height:size-1,rx:1,fill:v===null?C.fill:"rgb("+Math.round(20+90*v/max)+","+Math.round(43+160*v/max)+","+Math.round(55+130*v/max)+")",stroke:v===null?C.line:"none"},undefined,g);
+   if(size>=24)text(x+size/2,y+size/2+4,fmt(v),{"font-size":kind==="jaccard"?9:11,fill:v!==null&&v/max>.65?"#071c22":C.fg},g);
+   const title=svg("title",{},seq[i].label+" → "+seq[j].label+": "+fmt(v));g.append(title);
+   clickable(g,()=>{$("geometryPairA").value=i;$("geometryPairB").value=j;inspectPair(seq);});
+  }
+  text(180,top+n*size+19,"Escala: 0 – "+fmt(max)+(kind==="jaccard"?" (Jaccard)":" semitons"),{"font-size":10,fill:C.muted});
+ }
+ function inspectPair(seq){const i=Number($("geometryPairA").value),j=Number($("geometryPairB").value),a=seq[i],b=seq[j];if(!a||!b)return;const v=G.metric(a.notes,b.notes,$("geometryMetric").value);$("geometryPairDetail").textContent=(i+1)+" · "+a.label+" → "+(j+1)+" · "+b.label+" | distância: "+(v===null?"indisponível":Number(v.toFixed(3)));}
+ function trajectoryGraph(seq){const k=Number($("geometryK").value),data=G.trajectory(seq,k),cx=180,cy=156,r=122,pts=data.map(v=>[cx+r*v.x,cy-r*v.y]);
+  for(const rr of [r/2,r])add("circle",{cx,cy,r:rr,fill:"none",stroke:C.line,"stroke-dasharray":rr===r?"none":"3 4"});line([cx-r,cy],[cx+r,cy]);line([cx,cy-r],[cx,cy+r]);text(cx+r+13,cy+4,"Re",{"font-size":10,fill:C.muted});text(cx,cy-r-8,"Im",{"font-size":10,fill:C.muted});
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];line(a,b,{stroke:C.active,"stroke-width":2});const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d>12){const x=a[0]+dx*.63,y=a[1]+dy*.63,ux=dx/d,uy=dy/d;add("polygon",{points:[[x+5*ux,y+5*uy],[x-4*ux-4*uy,y-4*uy+4*ux],[x-4*ux+4*uy,y-4*uy-4*ux]].map(p=>p.join(",")).join(" "),fill:C.accent});}}
+  // Group coincident points rather than hiding earlier chord indices.
+  const groups=[];pts.forEach((p,i)=>{const existing=groups.find(g=>Math.hypot(g.p[0]-p[0],g.p[1]-p[1])<1e-7);if(existing)existing.indices.push(i);else groups.push({p,indices:[i]});});
+  for(const {p,indices} of groups){const label=indices.map(i=>i+1).join("/"),g=add("g",{role:"button",tabindex:0,"aria-label":indices.map(i=>seq[i].label).join(", "),"data-component":"geometry.trajectory."+indices[0]});add("circle",{cx:p[0],cy:p[1],r:8,fill:C.fill,stroke:C.accent,"stroke-width":2},undefined,g);text(p[0],p[1]-12,label,{"font-size":10,fill:C.fg},g);let next=0;clickable(g,()=>{const i=indices[next++%indices.length];preview(seq[i]);$("geometryPairDetail").textContent=(i+1)+" · "+seq[i].label;});}
+  text(180,308,"k="+k+" · "+seq.length+" acordes · disco unitário",{"font-size":11,fill:C.muted});}
+ function registerGraph(seq){const i=Number($("geometryPairA").value),j=Number($("geometryPairB").value),a=seq[i],b=seq[j];if(!a||!b)return;
+  const aa=G.midi(a.notes),bb=G.midi(b.notes),m=G.registerMatch(aa,bb),lo=Math.min(...aa,...bb),hi=Math.max(...aa,...bb),span=Math.max(hi-lo,1),y=n=>259-(n-lo)*205/span;
+  const note=n=>R.names[n%12]+(Math.floor(n/12)-1);
+  text(79,24,(i+1)+" · "+a.label,{"font-size":12});text(281,24,(j+1)+" · "+b.label,{"font-size":12});
+  if(m)for(const v of m.moves)line([99,y(v.from)],[261,y(v.to)],{stroke:v.delta===0?C.muted:C.active,"stroke-width":2});
+  for(const [x,ns] of [[79,aa],[281,bb]])for(const n of ns){add("circle",{cx:x,cy:y(n),r:4,fill:C.active});text(x+(x<180?-9:9),y(n)+3,note(n),{"text-anchor":x<180?"end":"start","font-size":10});}
+  text(180,291,m?"Custo: "+m.cost+" semitons":"Cardinalidades diferentes: sem atribuição",{"font-size":12,fill:C.accent});if(m)text(180,310,"Movimentos: "+m.moves.map(v=>(v.delta>0?"+":"")+v.delta).join(", "),{"font-size":10,fill:C.muted});
+ }
+ function syncPairs(seq){for(const id of ["geometryPairA","geometryPairB"]){const el=$(id),prev=el.value===""?NaN:Number(el.value);el.replaceChildren();seq.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=(i+1)+" · "+c.label;el.append(o);});if(seq.length)el.value=String(Number.isInteger(prev)&&prev>=0&&prev<seq.length?prev:(id==="geometryPairB"?Math.min(1,seq.length-1):0));}}
  function draw(){const current=window.HarmonyProgressionAudio.selection(),p=G.pcs(current.notes),mode=view.value;
   s.replaceChildren();$("geometryTitle").textContent=modes[mode][0];$("geometryDescription").textContent=modes[mode][1];s.setAttribute("aria-label",modes[mode][0]);$("geometryChord").textContent=$("chord").textContent+" · "+p.length+" classes";
-  $("geometryTargetRow").hidden=mode!=="plr";if(mode==="plr")plrGraph(p);else if(mode==="sets")setGraph(p);else if(mode==="phases")phaseGraph(p);else if(mode==="chromatic")polygon(p);else if(mode==="fifths")fifths(p);else if(mode==="tonnetz")tonnetz(p);else if(mode==="intervals"){const v=G.intervals(p);bars(v,["IC1","IC2","IC3","IC4","IC5","IC6"],Math.max(4,Math.ceil(Math.max(...v)/4)*4),x=>String(x));}else if(mode==="fourier")bars(G.fourier(p).map(x=>x.magnitude),["k1","k2","k3","k4","k5","k6"],1,x=>x.toFixed(2));else distance(p);
+  $("geometryTargetRow").hidden=mode!=="plr";$("geometryProgressionControls").hidden=!progressionModes.has(mode);$("geometryMetricRow").hidden=mode!=="matrix";$("geometryKRow").hidden=mode!=="trajectory";$("geometryPairRow").hidden=mode==="trajectory";$("geometryPairDetail").textContent="";
+  if(progressionModes.has(mode)){const seq=getSeq();syncPairs(seq);$("geometryChord").textContent=( $("geometrySource").value==="original"?"Original":"Atual")+" · "+seq.length+" acordes";if(!seq.length){noSequence();return;}if(mode==="matrix"){matrixGraph(seq);inspectPair(seq);}else if(mode==="trajectory")trajectoryGraph(seq);else registerGraph(seq);return;}
+  if(mode==="plr")plrGraph(p);else if(mode==="sets")setGraph(p);else if(mode==="phases")phaseGraph(p);else if(mode==="chromatic")polygon(p);else if(mode==="fifths")fifths(p);else if(mode==="tonnetz")tonnetz(p);else if(mode==="intervals"){const v=G.intervals(p);bars(v,["IC1","IC2","IC3","IC4","IC5","IC6"],Math.max(4,Math.ceil(Math.max(...v)/4)*4),x=>String(x));}else if(mode==="fourier")bars(G.fourier(p).map(x=>x.magnitude),["k1","k2","k3","k4","k5","k6"],1,x=>x.toFixed(2));else distance(p);
  }
  // Each mathematical view shares the existing piano selection, without modifying the progression.
  function syncSound(){const b=$("geometrySound");b.setAttribute("aria-pressed",String(sound));b.setAttribute("aria-label",sound?"Silenciar gráficos":"Ativar som dos gráficos");b.title=b.getAttribute("aria-label");$("geometrySoundCross").classList.toggle("sound-hidden",sound);$("geometrySoundWaves").classList.toggle("sound-hidden",!sound);}
@@ -83,6 +123,10 @@
  view.onchange=()=>{try{localStorage.setItem("harmony.geometryView",view.value);}catch(_){}draw();};
  for(let r=0;r<12;r++)for(const minor of [false,true]){const opt=document.createElement("option");opt.value=r+":"+Number(minor);opt.textContent=R.names[r]+(minor?"m":"");$("geometryTarget").append(opt);}
  $("geometryTarget").onchange=draw;
+ for(const id of ["geometrySource","geometryMetric","geometryK","geometryPairA","geometryPairB"])$(id).onchange=draw;
+ $("geometryHearA").onclick=()=>{const c=getSeq()[Number($("geometryPairA").value)];if(c)preview(c);};
+ $("geometryHearB").onclick=()=>{const c=getSeq()[Number($("geometryPairB").value)];if(c)preview(c);};
+ window.harmonyGeometryProgressionChanged=()=>{if(progressionModes.has(view.value))draw();};
  $("tonic").addEventListener("change",draw);
- window.harmonyGeometryRender=draw;syncSound();draw();
+ window.harmonyGeometryRender=()=>{if(!progressionModes.has(view.value))draw();};syncSound();draw();
 })();

@@ -1,5 +1,5 @@
 {
-  "version": "0.2.3",
+  "version": "0.2.4",
   "minHost": 3,
-  "notes": "Atlas com PLR e caminhos mínimos, conjuntos T/I e relações Z, seis planos de Fourier com fase e magnitude."
+  "notes": "Geometria de progressões: matriz de três métricas, trajetórias complexas Fourier e condução de vozes por registro MIDI, com comparação atual/original."
 }

@@ -27,3 +27,11 @@ assert(G.zPartners(set).some(p=>p.join()===G.canonical([0,1,3,7]).join()));
 assert(G.zPartners(set).every(p=>G.intervals(p).join()===G.intervals(set).join()&&G.canonical(p).join()!==G.canonical(set).join()));
 for(const c of G.fourier([0,4,7])){const d=G.fourier([1,5,8])[c.k-1];if(c.phase!==null)assert(Math.abs(Math.sin((d.phase-c.phase+2*Math.PI*c.k/12)/2))<1e-10);}
 console.log("PLR: 24 triads, involutions, paths; sets: T/I invariance, symmetry, Z-relations; Fourier: phase shift passed.");
+
+const voicing=G.registerMatch([60,64,67],[48,64,67]);assert.equal(voicing.cost,12);assert.deepEqual(voicing.moves.map(m=>m.delta),[-12,0,0]);assert.equal(G.distance([60,64,67],[48,64,67]),0);
+assert.equal(G.registerMatch([60,64,67],[60,64]),null);assert.equal(G.registerMatch([60,64],[64,60]).cost,0);
+assert.equal(G.jaccard([0,4,7],[12,16,19]),0);assert.equal(G.jaccard([0,4,7],[1,5,8]),1);assert(Math.abs(G.jaccard([0,4,7],[0,3,7])-.5)<1e-10);
+const progression=[{notes:[60,64,67]},{notes:[59,64,67]},{notes:[60,64,67,71]}];for(const kind of ["pc","register","jaccard"]){const m=G.matrix(progression,kind);for(let i=0;i<3;i++){assert.equal(m[i][i],0);for(let j=0;j<3;j++)assert.equal(m[i][j],m[j][i]);}}
+assert.equal(G.matrix(progression,"pc")[0][2],null);assert.equal(G.matrix(progression,"register")[0][2],null);assert.equal(G.matrix(progression,"jaccard")[0][2],.25);
+const points=G.trajectory(progression,3);assert.equal(points.length,3);for(let i=0;i<3;i++){const v=G.fourier(progression[i].notes)[2];assert(Math.abs(Math.hypot(points[i].x,points[i].y)-v.magnitude)<1e-10);}assert.deepEqual(G.trajectory(progression,0),[]);
+console.log("Progression geometry: symmetric metrics, cardinality, register motion and complex trajectories passed.");
