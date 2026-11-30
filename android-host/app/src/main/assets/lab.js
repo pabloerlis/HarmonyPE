@@ -1,7 +1,7 @@
 "use strict";
 const names=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
 const templates=[["",[0,4,7]],["m",[0,3,7]],["dim",[0,3,6]],["aug",[0,4,8]],["7",[0,4,7,10]],["maj7",[0,4,7,11]],["m7",[0,3,7,10]],["m7♭5",[0,3,6,10]],["dim7",[0,3,6,9]],["sus2",[0,2,7]],["sus4",[0,5,7]],["maj9",[0,2,4,7,11]],["9",[0,2,4,7,10]],["m9",[0,2,3,7,10]]];
-let start=48, selection=new Set([48,55,59,62,64]), context;
+let start=48, selection=new Set([48,55,59,62,64]);
 const el=id=>document.getElementById(id);
 const name=n=>names[n%12]+(Math.floor(n/12)-1);
 const pcs=()=>[...new Set([...selection].map(n=>n%12))].sort((a,b)=>a-b);
@@ -26,6 +26,26 @@ function render(){
 const ns="http://www.w3.org/2000/svg";
 function svg(tag,attrs,text){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;return e}
 let activeMap=null;
+const audio=ChordAudio.createChordAudio(()=>new (window.AudioContext||window.webkitAudioContext)());
+let mapSound=true;
+try{mapSound=localStorage.getItem("harmony.mapSound")!=="off";}catch(_){}
+function syncMapSound(){
+ const button=el("mapSound"),label=mapSound?"Silenciar som do mapa":"Ativar som do mapa";
+ button.setAttribute("aria-pressed",String(mapSound));button.setAttribute("aria-label",label);button.title=label;
+ el("soundWaves").classList.toggle("sound-hidden",!mapSound);
+ el("soundCross").classList.toggle("sound-hidden",mapSound);
+}
+el("mapSound").onclick=()=>{
+ mapSound=!mapSound;if(!mapSound)audio.stop("map");
+ try{localStorage.setItem("harmony.mapSound",mapSound?"on":"off");}catch(_){}
+ syncMapSound();
+};
+syncMapSound();
+function playChord(source){
+ audio.play(selection,source).catch(()=>{el(source==="map"?"mapDetail":"bass").textContent+=" · Áudio indisponível";});
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)audio.stop();});
+
 for(let k=0;k<12;k++){const o=document.createElement("option");o.value=k;o.textContent=HarmonyMap.keys[k];el("tonic").append(o);}
 for(const id of ["tonic","mode","structure","expansion"])el(id).onchange=()=>{activeMap=null;draw(pcs());};
 const mapPoint=(i,r)=>{const a=i*2*Math.PI/7;return [200+r*Math.sin(a),210-r*Math.cos(a)]};
@@ -52,7 +72,7 @@ function draw(p){
   g.append(svg("rect",{x:-width/2,y:-18,width,height:36,rx:9,fill:matched?"#334155":"#172235",stroke:col,"stroke-width":matched?3:1.3}),
    svg("text",{x:0,y:-1,"text-anchor":"middle",fill:"#f8fafc","font-size":13,"font-weight":700},c.label),
    svg("text",{x:0,y:12,"text-anchor":"middle",fill:col,"font-size":9.5},c.family==="borrow"?"Paralelo":c.relation));
-  const activate=()=>{activeMap=c;selection=new Set(c.intervals.map(n=>start+c.root+n));render();};
+  const activate=()=>{activeMap=c;selection=new Set(c.intervals.map(n=>start+c.root+n));if(mapSound)playChord("map");render();};
   g.addEventListener("click",activate);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}});
   s.append(g);
  }
@@ -65,5 +85,5 @@ function draw(p){
 }
 el("prev").onclick=()=>{start=Math.max(0,start-12);render()};el("next").onclick=()=>{start=Math.min(96,start+12);render()};
 el("clear").onclick=()=>{selection.clear();render()};el("example").onclick=()=>{start=48;selection=new Set([48,55,59,62,64]);render()};
-el("listen").onclick=async()=>{if(!selection.size)return;try{context ||= new (window.AudioContext||window.webkitAudioContext)();await context.resume();const now=context.currentTime;for(const n of selection){const o=context.createOscillator(),g=context.createGain();o.type="triangle";o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.22/Math.sqrt(selection.size),now+.02);g.gain.exponentialRampToValueAtTime(.001,now+1.2);o.connect(g).connect(context.destination);o.start(now);o.stop(now+1.25);}}catch(e){el("bass").textContent+=" · Áudio indisponível";}};
+el("listen").onclick=()=>playChord("manual");
 render();

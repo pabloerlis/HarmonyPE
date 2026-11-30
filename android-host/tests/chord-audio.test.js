@@ -1,0 +1,22 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {createChordAudio}=require("../app/src/main/assets/chord-audio.js");
+const calls=[];
+const param=()=>({value:1,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},cancelAndHoldAtTime(){}});
+const ctx={state:"running",currentTime:0,destination:{},createGain(){return {gain:param(),connect(){},disconnect(){}}},createOscillator(){return {frequency:{value:0},connect(){},disconnect(){},start(){calls.push(["start",this.frequency.value])},stop(t){calls.push(["stop",t])}}}};
+(async()=>{
+ const a=createChordAudio(()=>ctx);
+ assert.equal(await a.play([60,64,67],"map"),true);
+ assert.equal(calls.filter(c=>c[0]==="start").length,3);
+ assert.equal(await a.play([62,65,69],"map"),true);
+ assert.equal(calls.filter(c=>c[0]==="stop"&&c[1]===.03).length,3);
+ a.stop("map");
+ assert.equal(calls.filter(c=>c[0]==="stop"&&c[1]===.03).length,6);
+ await a.play([60],"manual");a.stop("map");
+ assert.equal(calls.filter(c=>c[0]==="stop"&&c[1]===.03).length,6);
+ let resume;const suspended={...ctx,state:"suspended",resume(){return new Promise(r=>{resume=r})}};
+ const b=createChordAudio(()=>suspended),pending=b.play([60],"map");b.stop("map");resume();
+ assert.equal(await pending,false);
+ assert.equal(calls.filter(c=>c[0]==="start").length,7);
+ console.log("Chord audio: playback, replacement, scoped mute, pending cancellation passed.");
+})().catch(e=>{console.error(e);process.exitCode=1});
