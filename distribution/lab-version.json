@@ -1,5 +1,5 @@
 {
-  "version": "0.3.1",
+  "version": "0.3.2",
   "minHost": 4,
-  "notes": "Importação MIDI local (HOST 0.5.0), seleção de faixa/canal, harmonia estimada por grade, harmonização de melodia sem acompanhamento, duração preservada."
+  "notes": "Análise melódica contextual com ornamentos prováveis, ranking por índice ponderado, prévia com melodia e gráfico de compatibilidade temporal."
 }

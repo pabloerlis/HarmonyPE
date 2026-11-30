@@ -41,3 +41,6 @@ Não confundir métricas geométricas com percepção universal de consonância 
 
 ## LAB 0.3.0
 O Atlas passa a focar a música: acorde selecionado da sequência ou exploração livre explícita; timeline harmonia/melodia e visualizações de sequência em janelas de 16 acordes (sem truncar a música). Matriz compara pares dentro da janela; o eixo temporal usa batidas absolutas. A cobertura melódica é duração de notas integrantes do acorde, não julgamento de consonância, acento, preparação ou resolução. As preparações dividem a duração do acorde-alvo sem deslocar os eventos melódicos. Os gráficos ainda não incluem todas as métricas melódicas diretamente.
+
+## LAB 0.3.2
+Mapa de compatibilidade melódica por trecho (índice contextual e cobertura direta, escala fixa 0–100), com inspeção dos eventos. Linha do tempo colore fragmentos de nota por papel local; uma nota sustentada pode mudar de classificação em uma fronteira harmônica. A comparação original/atual usa a mesma melodia, janelas de 16 segmentos e métrica heurística, não uma medida objetiva de qualidade musical.

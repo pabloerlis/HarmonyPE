@@ -57,3 +57,6 @@ A música real (sequência ordenada de duração arbitrária dentro dos recursos
 
 ### LAB 0.3.1 / HOST 0.5.0
 - [ ] Importação MIDI local com seleção de trilha/canal, grade harmônica, segmentos sem acorde, preservação da duração e primeira harmonização de melodia isolada. Testes adicionados; compilação, assinatura/instalação e validação Android pendentes. MusicXML e análise de ornamentação continuam pendentes.
+
+### LAB 0.3.2
+- Análise contextual de ornamentos e ranking de candidatos, prévia com melodia, gráfico de compatibilidade e timeline por papel. Testes adicionados; validação Android pendente. Próximo: métrica com compassos, tonalidade local, editor piano roll, MusicXML e busca global.
