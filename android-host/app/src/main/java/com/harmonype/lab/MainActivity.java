@@ -46,8 +46,8 @@ public final class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         if(Build.VERSION.SDK_INT>=24){ServiceWorkerController sw=ServiceWorkerController.getInstance();sw.getServiceWorkerWebSettings().setBlockNetworkLoads(true);sw.getServiceWorkerWebSettings().setAllowFileAccess(false);sw.getServiceWorkerWebSettings().setAllowContentAccess(false);sw.setServiceWorkerClient(new ServiceWorkerClient(){@Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request){return denied();}});}
         web.setWebViewClient(new WebViewClient(){
-            @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(r.isForMainFrame()&&r.hasGesture()&&(ORIGIN+"feedback-request").equals(r.getUrl().toString()))reviewFeedback();return true;}
-            @Override public boolean shouldOverrideUrlLoading(WebView v,String url){if(Build.VERSION.SDK_INT<24&&(ORIGIN+"feedback-request").equals(url))reviewFeedback();return true;}
+            @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(r.isForMainFrame()&&r.hasGesture())handleLocal(r.getUrl().toString());return true;}
+            @Override public boolean shouldOverrideUrlLoading(WebView v,String url){if(Build.VERSION.SDK_INT<24)handleLocal(url);return true;}
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
                 if(!"GET".equals(r.getMethod()))return denied();return serve(r.getUrl().toString());
             }
@@ -73,14 +73,14 @@ public final class MainActivity extends Activity {
             return new WebResourceResponse(mime,ext.equals("png")||ext.equals("webp")||ext.equals("woff2")?null:"UTF-8",200,"OK",headers,stream);
         }catch(Exception e){return denied();}
     }
-    private void load(String id){serving=id;web.stopLoading();web.loadUrl(ORIGIN+"index.html");status.setText("HOST 0.3.0 · "+store.info(id));}
+    private void load(String id){serving=id;web.stopLoading();web.loadUrl(ORIGIN+"index.html");status.setText("HOST 0.4.0 · "+store.info(id));}
     private void setBusy(boolean value,String text){busy=value;update.setEnabled(!value);menu.setEnabled(!value);status.setText(text);}
     private void post(Runnable action){runOnUiThread(()->{if(!closed)action.run();});}
-    private void fail(Exception e){setBusy(false,"HOST 0.3.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Atualização não aplicada").setMessage(e.getMessage()==null?"Falha de rede ou pacote inválido.":e.getMessage()).setPositiveButton("OK",null).show();}
+    private void fail(Exception e){setBusy(false,"HOST 0.4.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Atualização não aplicada").setMessage(e.getMessage()==null?"Falha de rede ou pacote inválido.":e.getMessage()).setPositiveButton("OK",null).show();}
     private void check(){
         if(busy)return;setBusy(true,"Consultando GitHub…");
         executor.execute(()->{try{LabStore.Release r=store.latest();post(()->{
-            setBusy(false,"HOST 0.3.0 · "+store.info(serving));
+            setBusy(false,"HOST 0.4.0 · "+store.info(serving));
             if(r==null){new AlertDialog.Builder(this).setMessage("Nenhum pacote LAB compatível publicado.").setPositiveButton("OK",null).show();return;}
             if(LabStore.compare(r.version,store.version(store.active()))<0||r.id().equals(store.active())){new AlertDialog.Builder(this).setMessage("O laboratório já está atualizado.").setPositiveButton("OK",null).show();return;}
             new AlertDialog.Builder(this).setTitle("LAB "+r.version).setMessage("Revisão "+r.commit.substring(0,8)+"\n"+r.notes+"\n\nBaixar e ativar pacote do repositório HarmonyPE?").setNegativeButton("Cancelar",null).setPositiveButton("Atualizar",(d,w)->install(r)).show();
@@ -89,6 +89,49 @@ public final class MainActivity extends Activity {
     private void install(LabStore.Release r){
         setBusy(true,"Baixando LAB…");
         executor.execute(()->{try{store.install(r,t->post(()->status.setText(t)));post(()->{setBusy(false,"Atualização concluída");load(store.active());});}catch(Exception e){post(()->fail(e));}});
+    }
+    private android.content.SharedPreferences receipts(){return getSharedPreferences("feedback-receipts",MODE_PRIVATE);}
+    private boolean rememberReceipt(String id,int number){return receipts().edit().putInt(id,number).commit();}
+    private void notifySent(String id,int number){
+        web.evaluateJavascript("window.harmonyFeedbackSent&&window.harmonyFeedbackSent("+org.json.JSONObject.quote(id)+","+number+")",null);
+    }
+    private boolean handleLocal(String url){
+        if((ORIGIN+"feedback-request").equals(url)){reviewFeedback();return true;}
+        String prefix=ORIGIN+"feedback-track/";
+        if(url.startsWith(prefix)){
+            String path=url.substring(prefix.length());
+            if(path.matches("[A-Za-z0-9-]{1,80}/[0-9]{1,9}")){
+                String[] parts=path.split("/");
+                trackFeedback(parts[0],Integer.parseInt(parts[1]));
+            }
+        }
+        return true;
+    }
+    private void openIssue(int number){
+        try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/pabloerlis/HarmonyPE/issues/"+number)));}catch(Exception ignored){}
+    }
+    private void trackFeedback(String id,int requested){
+        if(busy||feedbackDialog)return;
+        int number=receipts().getInt(id,requested);
+        setBusy(true,"Consultando Issue…");
+        final String token=feedbackToken;
+        executor.execute(()->{try{
+            org.json.JSONObject result=FeedbackClient.find(id,number,token);
+            int realNumber=result.getInt("number");
+            boolean recorded=rememberReceipt(id,realNumber);
+            post(()->{
+                setBusy(false,"HOST 0.4.0 · "+store.info(serving));
+                web.evaluateJavascript("window.harmonyFeedbackTracked&&window.harmonyFeedbackTracked("+org.json.JSONObject.quote(id)+","+result.toString()+")",null);
+                String state="open".equals(result.optString("state"))?"Aberta":"Encerrada";
+                String reason=result.optString("reason");
+                if("not_planned".equals(reason))state+=" · não planejada";
+                else if("completed".equals(reason))state+=" · concluída no GitHub";
+                String version=result.optString("fixedVersion"),milestone=result.optString("milestone");
+                new AlertDialog.Builder(this).setTitle("Issue #"+realNumber)
+                    .setMessage(state+"\nVersão indicada: "+(version.isEmpty()?"não registrada":version)+"\nMarco: "+(milestone.isEmpty()?"não definido":milestone)+(recorded?"":"\nNão foi possível gravar recibo nativo.")+"\nO encerramento da Issue não confirma o teste no aparelho.")
+                    .setPositiveButton("OK",null).setNeutralButton("Abrir Issue",(d,k)->openIssue(realNumber)).show();
+            });
+        }catch(Exception e){post(()->{setBusy(false,"HOST 0.4.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Consulta não concluída").setMessage(e instanceof IOException?e.getMessage():"Falha de comunicação. O estado local foi mantido.").setPositiveButton("OK",null).show();});}});
     }
     private void reviewFeedback(){
         if(busy||feedbackDialog)return;
@@ -104,11 +147,13 @@ public final class MainActivity extends Activity {
                 String category=draft.getString("category");
                 if(!Arrays.asList("Melhoria","Bug","Aparência","Comportamento","Posição e dimensões","Harmonia e áudio").contains(category))throw new IOException("Categoria inválida.");
                 String note=draft.getString("note").trim();if(note.isEmpty()||note.length()>3000)throw new IOException("Observação inválida.");
-                draft.put("host","0.3.0").put("lab",store.info(serving));
+                draft.put("host","0.4.0").put("lab",store.info(serving));
                 String title="["+category+"] "+target.getString("id");
                 // All text sent is displayed in the native review. No token is ever passed to LAB.
                 String json=draft.toString(2),body=note+"\n\nContexto HarmonyPE:\n\n````json\n"+json.replace("`","\\u0060")+"\n````\n\nID: "+draft.getString("id");
                 String id=draft.getString("id");
+                int known=receipts().getInt(id,0);
+                if(known>0){feedbackDialog=false;notifySent(id,known);new AlertDialog.Builder(this).setTitle("Issue #"+known+" já registrada").setMessage("Este feedback possui um recibo local; não será publicado novamente.").setPositiveButton("OK",null).setNeutralButton("Abrir Issue",(di,n)->openIssue(known)).show();return;}
                 AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Revisar Issue pública")
                     .setMessage("O repositório é público. Revise antes de publicar. Não inclua dados privados ou credenciais.\n\n"+title+"\n\n"+body)
                     .setNegativeButton("Cancelar",null)
@@ -135,10 +180,11 @@ public final class MainActivity extends Activity {
                 setBusy(true,"Enviando Issue…");
                 executor.execute(()->{try{
                     int number=FeedbackClient.send(token,title,body);
-                    post(()->{setBusy(false,"HOST 0.3.0 · "+store.info(serving));web.evaluateJavascript("window.harmonyFeedbackSent&&window.harmonyFeedbackSent("+org.json.JSONObject.quote(id)+")",null);
-                        new AlertDialog.Builder(this).setTitle("Issue #"+number+" publicada").setMessage("Feedback registrado no GitHub.").setPositiveButton("OK",null).setNeutralButton("Abrir Issue",(di,k)->{try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/pabloerlis/HarmonyPE/issues/"+number)));}catch(Exception ignored){}}).show();
+                    boolean recorded=rememberReceipt(id,number);
+                    post(()->{setBusy(false,"HOST 0.4.0 · "+store.info(serving));notifySent(id,number);
+                        new AlertDialog.Builder(this).setTitle("Issue #"+number+" publicada").setMessage(recorded?"Feedback registrado no GitHub.":"Issue criada, mas o recibo nativo não pôde ser salvo. Anote o número.").setPositiveButton("OK",null).setNeutralButton("Abrir Issue",(di,k)->{try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/pabloerlis/HarmonyPE/issues/"+number)));}catch(Exception ignored){}}).show();
                     });
-                }catch(Exception e){post(()->{feedbackToken=null;setBusy(false,"HOST 0.3.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Envio não confirmado").setMessage("O rascunho foi preservado. Confira as Issues antes de reenviar para evitar duplicidade.\n\n"+(e instanceof IOException?e.getMessage():"Falha de comunicação.")).setPositiveButton("OK",null).show();});}});
+                }catch(Exception e){post(()->{feedbackToken=null;setBusy(false,"HOST 0.4.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Envio não confirmado").setMessage("O rascunho foi preservado. Confira as Issues antes de reenviar para evitar duplicidade.\n\n"+(e instanceof IOException?e.getMessage():"Falha de comunicação.")).setPositiveButton("OK",null).show();});}});
             }).show();
     }
     private void options(){

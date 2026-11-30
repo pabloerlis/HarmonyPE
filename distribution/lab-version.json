@@ -1,5 +1,5 @@
 {
-  "version": "0.1.8",
-  "minHost": 2,
-  "notes": "Corrige o modo de marcação: botão Cancelar, saída sem confirmar e preservação dos pontos anteriores. Alterações da sessão só são gravadas ao concluir."
+  "version": "0.1.9",
+  "minHost": 3,
+  "notes": "Acompanhamento de Issues, número confirmado, recuperação por ID, estado remoto e versão de correção indicada por etiqueta. Requer HOST 0.4.0."
 }

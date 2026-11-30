@@ -69,3 +69,7 @@ Overlay SVG temporário sobre o componente real selecionado, com destaque do con
 ## LAB 0.1.8 — cancelamento de marcações
 
 Sessão temporária com cópia dos pontos anteriores. Cancelar (ou Escape) restaura o estado inicial sem gravar as edições; Concluir confirma os pontos da sessão, inclusive a exclusão intencional. Fechamento programático cancela. O botão Cancelar permanece habilitado mesmo sem pontos. Barra em duas colunas para telas estreitas. Sem alteração de host.
+
+## HOST 0.4.0 / LAB 0.1.9 — acompanhamento de Issues
+
+O host registra o recibo ID→número após HTTP 201 em armazenamento privado e envia o número ao LAB. Evita reenviar um ID com recibo nativo. Links locais com gesto de usuário permitem GET de Issue ou busca pública por ID quando o número está ausente. Verifica o ID no corpo original, rejeita PRs e correspondências múltiplas. Busca indexada pode atrasar: resultado ausente não garante inexistência. Sem retentativas automáticas de POST. Estado remoto, marco, etiquetas e versão indicada por etiqueta `fixed-in:lab-vX.Y.Z` são armazenados localmente; encerramento não prova validação no dispositivo. Etiqueta de correção será aplicada pelo desenvolvedor somente quando houver versão correspondente. Protocolo 3. Token continua restrito ao host e em memória; sem assinatura independente do bundle, como nas versões anteriores. Testes reais no aparelho pendentes.

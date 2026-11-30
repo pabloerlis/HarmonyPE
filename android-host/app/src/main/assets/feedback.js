@@ -82,13 +82,16 @@
    const title=document.createElement("strong");title.textContent=d.category+" · "+d.target.label;
    const meta=document.createElement("p");meta.className="hint";meta.textContent=d.target.id+" · "+new Date(entry.updated).toLocaleString("pt-BR")+(d.annotations?.points?.length?" · "+d.annotations.points.length+" ponto(s)":"");
    const text=document.createElement("p");text.className="queue-note";text.textContent=d.note;
+   const info=document.createElement("p");info.className="issue-status";
+   if(entry.status==="sent"){const state=entry.tracking;info.textContent=(Q.validNumber(entry.issueNumber)?"Issue #"+entry.issueNumber:"Issue ainda não vinculada")+(state?" · "+(state.state==="open"?"Aberta":state.reason==="not_planned"?"Encerrada · não planejada":"Encerrada")+(state.fixedVersion?" · LAB "+state.fixedVersion:" · versão não informada"):" · sem consulta recente");if(state?.checkedAt){const check=document.createElement("small");check.textContent="Consultada: "+new Date(state.checkedAt).toLocaleString("pt-BR");info.append(check);}if(state?.milestone){const mark=document.createElement("small");mark.textContent="Marco: "+state.milestone;info.append(mark);}}
    const actions=document.createElement("div");actions.className="queue-actions";
    if(tab==="pending"){
     actions.append(button("Editar",()=>edit(entry)));
     const send=document.createElement("a");send.className="queue-send";send.href="https://appassets.androidplatform.net/feedback-request";send.textContent="Revisar e enviar";send.addEventListener("click",()=>{outbound=clone(d);});actions.append(send);
    }
+   const track=document.createElement("a");track.className="queue-track";track.href="https://appassets.androidplatform.net/feedback-track/"+d.id+"/"+(Q.validNumber(entry.issueNumber)?entry.issueNumber:0);track.textContent=entry.status==="pending"?"Verificar envio":entry.issueNumber?"Consultar Issue":"Localizar Issue";actions.append(track);
    actions.append(button("Excluir",()=>{if(!confirm("Excluir este registro local? Uma Issue já publicada não será apagada."))return;try{saveQueue(Q.remove(items,d.id));renderQueue();}catch(e){$("queueInfo").textContent=e.message;}}));
-   card.append(title,meta,text,actions);list.append(card);
+   card.append(title,meta,text);if(entry.status==="sent")card.append(info);card.append(actions);list.append(card);
   }
  }
  function showQueue(){clearEditor();queueSheet.hidden=false;tab="pending";renderQueue();layout();}
@@ -104,8 +107,14 @@
   try{const d=draft();saveQueue(Q.put(items,d,stamp()));outbound=clone(d);persist();}catch(err){e.preventDefault();fail(err);note.focus();}
  });
  window.harmonyFeedbackDraft=()=>outbound?clone(outbound):draft();
- window.harmonyFeedbackSent=id=>{
-  try{saveQueue(Q.sent(items,id,stamp()));}catch(e){$("queueInfo").textContent="Issue confirmada, mas falhou o registro local. Confira no GitHub.";}
+ window.harmonyFeedbackSent=(id,number)=>{
+  try{saveQueue(Q.sent(items,id,stamp(),number));}catch(e){$("queueInfo").textContent="Issue confirmada, mas falhou o registro local. Confira no GitHub.";}
+  if(outbound?.id===id)outbound=null;
+  if(draftId===id){clearEditor();reset();setMode(false);}
+  if(!queueSheet.hidden){tab="sent";renderQueue();}
+ };
+ window.harmonyFeedbackTracked=(id,data)=>{
+  try{saveQueue(Q.tracked(items,id,stamp(),data));}catch(e){$("queueInfo").textContent="Issue consultada, mas falhou o registro local.";return;}
   if(outbound?.id===id)outbound=null;
   if(draftId===id){clearEditor();reset();setMode(false);}
   if(!queueSheet.hidden){tab="sent";renderQueue();}

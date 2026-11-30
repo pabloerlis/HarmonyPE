@@ -13,9 +13,9 @@ import java.util.zip.*;
 import javax.net.ssl.HttpsURLConnection;
 
 final class LabStore {
-    static final int HOST_PROTOCOL=2;
+    static final int HOST_PROTOCOL=3;
     static final String EMBEDDED="embedded";
-    static final String EMBEDDED_VERSION="0.1.4";
+    static final String EMBEDDED_VERSION="0.1.9";
     static final String REPO="pabloerlis/HarmonyPE";
     static final int MAX_ZIP=8*1024*1024, MAX_EXPANDED=16*1024*1024, MAX_FILES=128;
     static final Set<String> REQUIRED=new HashSet<>(Arrays.asList("index.html","lab.css","lab.js","harmonic-map.js","chord-audio.js"));
@@ -55,7 +55,7 @@ final class LabStore {
         for(int redirects=0;redirects<=5;redirects++){
             if(!allowed(url))throw new IOException("Origem não autorizada");
             HttpsURLConnection conn=(HttpsURLConnection)url.openConnection();
-            conn.setInstanceFollowRedirects(false);conn.setConnectTimeout(15000);conn.setReadTimeout(30000);conn.setRequestProperty("User-Agent","HarmonyPE-Lab/0.3.0");conn.setRequestProperty("Accept","application/octet-stream, application/vnd.github+json");
+            conn.setInstanceFollowRedirects(false);conn.setConnectTimeout(15000);conn.setReadTimeout(30000);conn.setRequestProperty("User-Agent","HarmonyPE-Lab/0.4.0");conn.setRequestProperty("Accept","application/octet-stream, application/vnd.github+json");
             try{
                 int code=conn.getResponseCode();
                 if(code==301||code==302||code==303||code==307||code==308){String next=conn.getHeaderField("Location");if(next==null)throw new IOException("Redirecionamento inválido");url=new URL(url,next);continue;}

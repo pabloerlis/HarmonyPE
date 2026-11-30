@@ -45,15 +45,18 @@ jobs:
           node android-host/tests/chord-audio.test.js
           node --check android-host/app/src/main/assets/feedback.js
           node android-host/tests/feedback.test.js
+          node android-host/tests/feedback-queue.test.js
+          node android-host/tests/annotation.test.js
+          node android-host/tests/visual.test.js
       - name: Build APK
         run: gradle -p android-host :app:assembleDebug --no-daemon
       - name: Prepare versioned artifact
         run: |
           mkdir -p dist
-          cp android-host/app/build/outputs/apk/debug/app-debug.apk dist/HarmonyPE-Lab-0.3.0-debug.apk
+          cp android-host/app/build/outputs/apk/debug/app-debug.apk dist/HarmonyPE-Lab-0.4.0-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: HarmonyPE-Lab-0.3.0
+          name: HarmonyPE-Lab-0.4.0
           path: dist/*.apk
           if-no-files-found: error
       - name: Publish standalone APK
@@ -61,5 +64,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="host-v0.3.0-build-${GITHUB_RUN_ID}"
-          gh release create "$TAG" dist/HarmonyPE-Lab-0.3.0-debug.apk --target "$GITHUB_SHA" --title "HarmonyPE Host 0.3.0 experimental" --notes "APK de depuração para validação em smartphone. Atualizador LAB e feedback contextual; validação no smartphone pendente." --prerelease
+          TAG="host-v0.4.0-build-${GITHUB_RUN_ID}"
+          gh release create "$TAG" dist/HarmonyPE-Lab-0.4.0-debug.apk --target "$GITHUB_SHA" --title "HarmonyPE Host 0.4.0 experimental" --notes "APK de depuração para validação em smartphone. Atualizador LAB, feedback contextual e acompanhamento de Issues; validação no smartphone pendente." --prerelease

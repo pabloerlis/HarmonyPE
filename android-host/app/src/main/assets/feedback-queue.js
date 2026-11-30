@@ -18,8 +18,16 @@
   if(i>=0)list[i]=entry;else list.unshift(entry);
   return list;
  }
- function sent(items,id,at){return clean(items).map(e=>e.draft.id===id?{...e,status:"sent",updated:at}:e);}
+ function validNumber(n){return Number.isSafeInteger(n)&&n>0&&n<=999999999;}
+ function sent(items,id,at,number){return clean(items).map(e=>e.draft.id===id?{...e,status:"sent",updated:at,...(validNumber(number)?{issueNumber:number}:{})}:e);}
+ function tracked(items,id,at,data){
+  if(!data||!validNumber(data.number)||!["open","closed"].includes(data.state))throw Error("Resposta de Issue inválida.");
+  const limit=(x,n)=>typeof x==="string"?x.slice(0,n):"";
+  const version=limit(data.fixedVersion,30);
+  const tracking={number:data.number,state:data.state,reason:limit(data.reason,30),labels:Array.isArray(data.labels)?data.labels.filter(x=>typeof x==="string").slice(0,50).map(x=>x.slice(0,100)):[],milestone:limit(data.milestone,150),fixedVersion:/^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}$/.test(version)?version:"",remoteUpdatedAt:limit(data.updatedAt,40),checkedAt:at};
+  return clean(items).map(e=>e.draft.id===id?{...e,status:"sent",issueNumber:data.number,tracking,updated:at}:e);
+ }
  function remove(items,id){return clean(items).filter(e=>e.draft.id!==id);}
- const api={clean,put,sent,remove,valid,MAX};
+ const api={clean,put,sent,tracked,remove,valid,validNumber,MAX};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FeedbackQueue=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
