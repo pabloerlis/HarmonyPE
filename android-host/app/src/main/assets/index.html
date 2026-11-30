@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'"><title>HarmonyPE Lab</title><link rel="stylesheet" href="lab.css"></head>
+<body><main>
+<header><span class="eyebrow">LABORATÓRIO EXPERIMENTAL</span><h1>HarmonyPE</h1><p>Construtor de acordes · HOST 0.1.0 · LAB embarcado 0.1.0</p></header>
+<section data-component="chord.builder"><h2 id="chord">Acorde</h2><p id="notes"></p><p id="bass"></p><div class="toolbar"><button id="prev" aria-label="Oitava anterior">− Oitava</button><span id="range"></span><button id="next" aria-label="Próxima oitava">+ Oitava</button></div>
+<div id="piano" aria-label="Piano seletor de duas oitavas" data-component="chord.piano"></div>
+<div class="toolbar"><button id="clear">Limpar</button><button id="example">Exemplo</button><button id="listen">Ouvir acorde</button></div>
+<p class="hint">Toque para selecionar ou remover notas. Mudar a janela de oitavas preserva a seleção.</p></section>
+<section data-component="geometry.polygon"><h2>Polígono cromático</h2><svg id="polygon" viewBox="0 0 300 270" role="img" aria-label="Geometria do acorde"></svg></section>
+<section data-component="lab.status"><h2>Estado do laboratório</h2><p>Primeiro protótipo local. Atualização dinâmica e envio contextual ao GitHub ainda não implementados.</p><p class="hint">Sem acesso à rede nesta versão.</p></section>
+</main><script src="lab.js"></script></body></html>
