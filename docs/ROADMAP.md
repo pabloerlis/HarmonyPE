@@ -1,0 +1,44 @@
+# Plano de entregas e critérios de aceitação
+
+Planejamento adaptável; atualizar este arquivo e o README sempre que uma decisão mudar. Status: [ ] planejado; [x] verificado. Não confundir código enviado com build ou teste bem-sucedido.
+
+## Fase 0 — Fundação documental
+- [ ] Consolidar visão, arquitetura, catálogo e critérios; revisar com usuário.
+
+## Fase 1 — APK base
+- [ ] Criar projeto Android hospedeiro, UI local embarcada, layout responsivo PT-BR.
+- [ ] Gerar APK de teste por CI, publicar caminho de download verificável, identificar versão.
+- [ ] Instalar e abrir offline no smartphone; confirmar com usuário.
+
+## Fase 2 — Atualizações LAB
+- [ ] Manifesto, versão/commit, pacote autocontido, assinatura/hash e versão mínima do host.
+- [ ] Publicação CI e download pelo APK; barra de progresso e changelog.
+- [ ] Aplicação atômica, recuperação, rollback, modo seguro, falhas de rede e pacote adulterado.
+- [ ] Demonstrar atualização visual/algorítmica sem novo APK.
+
+## Fase 3 — Desenvolvimento contextual
+- [ ] Registro de componentes e subelementos, menu contextual, inspeção, edição reversível em tempo real.
+- [ ] Observações, marcações, histórico, exportação JSON e logs filtrados.
+- [ ] Autenticação limitada, preview de dados públicos, fila offline, criação de Issue, deduplicação, acompanhamento.
+- [ ] Validar Issue real com feedback autorizado; estratégia de imagens e automação de agentes separadas.
+
+## Fases 4–6 — Laboratório musical inicial
+- [ ] Núcleo com notas absolutas, classes, acordes, escalas, intervalos, tonalidade, funções e testes.
+- [ ] Piano de duas oitavas selecionável, navegação que preserva seleção, cifra, fundamental/baixo, reconhecimento de múltiplas hipóteses, áudio local.
+- [ ] Polígonos, Tonnetz, quintas, grafo e condução de vozes interativos e sincronizados; testes de geometria e PLR.
+- [ ] Validar toque, zoom, desempenho, legibilidade e orientação no smartphone.
+
+## Fases 7–9 — Rearmonização
+- [ ] Implementar catálogo básico em lotes, com teoria, exemplos, operadores e visualização.
+- [ ] Gerar alternativas e justificar compatibilidade com melodia/baixo; controlar técnicas, tensão, complexidade, cromatismo, estilo e movimento das vozes.
+- [ ] Editor de progressões/melodia opcional, ritmo, reprodução A/B e loop, projetos locais, histórico e exportação.
+- [ ] Testes por técnica, transposição, inversões, grafia e contraexemplos.
+
+## Fases 10–12 — Expansão
+- [ ] PLR, harmonia atonal/modal, conjuntos, voicings avançados, espaços 3D se úteis.
+- [ ] Busca de caminhos entre acordes, composição de operadores e limites de recursos.
+- [ ] Repertório, exercícios, MIDI/MusicXML opcionais, refinamento e desempenho.
+
+## Política de mudança
+
+Registrar motivo, impacto, alternativa e validação de decisões arquiteturais. Manter etapas pequenas, reversíveis e testáveis. Preferir atualizações do LAB; recompilar host apenas quando necessário. Acompanhar melhorias por GitHub Issues e relacionar commits/versões. Não fechar solicitação antes de confirmação quando exigir teste no smartphone.
