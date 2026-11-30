@@ -1,5 +1,5 @@
 {
-  "version": "0.1.4",
+  "version": "0.1.5",
   "minHost": 2,
-  "notes": "Modo laboratório: seleção contextual, observações, exportação JSON e envio revisado ao GitHub (host 0.3.0 necessário)."
+  "notes": "Editor visual contextual: tamanho, posição X/Y, opacidade, prévia, aplicar, desfazer e padrão. Exporta valores antes/depois na Issue."
 }

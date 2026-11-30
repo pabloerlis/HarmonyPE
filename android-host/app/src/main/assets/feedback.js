@@ -9,20 +9,21 @@
  function open(){
   if(!target)return;
   sheet.hidden=false;document.body.classList.add("inspect-sheet-open");
+  window.HarmonyVisual?.select(target.id);
   $("inspectTarget").textContent=target.label+" · "+target.id;
   $("inspectMeta").textContent=target.width+" × "+target.height+" px · "+target.x+", "+target.y;
  }
  function setMode(on){
   enabled=on;toggle.setAttribute("aria-pressed",String(on));$("inspectHint").hidden=!on;
   document.body.classList.toggle("inspecting",on);
-  if(!on){sheet.hidden=true;document.body.classList.remove("inspect-sheet-open");selectedNode?.classList.remove("inspect-selected");selectedNode=null;}
+  if(!on){window.HarmonyVisual?.close();sheet.hidden=true;document.body.classList.remove("inspect-sheet-open");selectedNode?.classList.remove("inspect-selected");selectedNode=null;}
   else if(target)open();
  }
  toggle.onclick=()=>setMode(!enabled);
  $("inspectClose").onclick=()=>{persist();setMode(false)};
- $("inspectReselect").onclick=()=>{sheet.hidden=true;document.body.classList.remove("inspect-sheet-open");selectedNode?.classList.remove("inspect-selected");selectedNode=null;};
+ $("inspectReselect").onclick=()=>{window.HarmonyVisual?.close();sheet.hidden=true;document.body.classList.remove("inspect-sheet-open");selectedNode?.classList.remove("inspect-selected");selectedNode=null;};
  note.addEventListener("input",persist);category.addEventListener("change",persist);
- document.addEventListener("click",e=>{
+ function pick(e){
   if(!enabled||sheet.contains(e.target)||toggle.contains(e.target))return;
   const node=e.target.closest?.("[data-component]");if(!node)return;
   e.preventDefault();e.stopImmediatePropagation();
@@ -32,11 +33,12 @@
   const oldId=target?.id;target={id:node.dataset.component,label:label.trim().slice(0,160),width:Math.round(rect.width),height:Math.round(rect.height),x:Math.round(rect.x),y:Math.round(rect.y)};
   if(oldId!==target.id||!draftId)draftId=newId();
   persist();open();
- },true);
+ }
+ document.addEventListener("click",pick,true);
  // Capture form controls on pointerdown only when inspecting, preventing native select menus.
  document.addEventListener("pointerdown",e=>{
   if(!enabled||sheet.contains(e.target)||toggle.contains(e.target))return;
-  if(e.target.matches?.("select"))e.preventDefault();
+  if(e.target.matches?.("select"))pick(e);
  },true);
  try{const saved=JSON.parse(localStorage.getItem("harmony.feedback.draft")||"null");
   if(saved&&saved.target&&/^[A-Za-z0-9.-]{1,100}$/.test(saved.target.id)){
@@ -48,7 +50,8 @@
  });
  window.harmonyFeedbackDraft=()=>{
   if(!target)throw Error("Selecione um elemento.");
-  return FeedbackModel.buildDraft(draftId,target,category.value,note.value,window.harmonyFeedbackContext(),{width:innerWidth,height:innerHeight,dpr:devicePixelRatio});
+  const draft=FeedbackModel.buildDraft(draftId,target,category.value,note.value,window.harmonyFeedbackContext(),{width:innerWidth,height:innerHeight,dpr:devicePixelRatio});
+  draft.visualChanges=window.HarmonyVisual?.changes(target.id)||null;return draft;
  };
  window.harmonyFeedbackSent=id=>{
   if(id!==draftId)return;

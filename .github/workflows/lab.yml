@@ -7,6 +7,8 @@ on:
       - 'android-host/app/src/main/assets/**'
       - 'distribution/lab-version.json'
       - '.github/workflows/lab.yml'
+      - 'distribution/package-lab.py'
+      - 'android-host/tests/**'
 permissions:
   contents: write
 concurrency:
@@ -25,6 +27,8 @@ jobs:
           node android-host/tests/chord-audio.test.js
           node --check android-host/app/src/main/assets/feedback.js
           node android-host/tests/feedback.test.js
+          node --check android-host/app/src/main/assets/visual-editor.js
+          node android-host/tests/visual.test.js
       - name: Package LAB
         run: python3 distribution/package-lab.py
       - name: Publish LAB

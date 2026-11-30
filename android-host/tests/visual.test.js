@@ -1,0 +1,13 @@
+"use strict";
+const assert=require("node:assert/strict"),m=require("../app/src/main/assets/visual-model.js");
+assert.deepEqual(m.defaults(),{scale:100,x:0,y:0,opacity:100});
+assert.deepEqual(m.normalize({scale:999,x:-99,y:3,opacity:NaN,evil:1}),{scale:140,x:-40,y:4,opacity:100});
+let map=m.set({},"map.field.0",{scale:125,x:12,y:-4,opacity:80});
+assert.equal(map["map.field.0"].scale,125);
+assert.match(m.rules("map.field.0",map["map.field.0"])[0],/scale:1.25;translate:12px -4px;opacity:0.8/);
+assert.deepEqual(m.rules("map.field.0",m.defaults()),[]);
+assert.throws(()=>m.rules('x"]{}',{}));
+assert.equal(Object.keys(m.set(map,"map.field.0",m.defaults())).length,0);
+assert.equal(Object.keys(m.cleanMap({"../bad":{},"map.field.1":{x:8}})).length,1);
+assert.equal(m.equal({scale:100},{opacity:100}),true);
+console.log("Visual model: validation, bounds, CSS and reset passed.");

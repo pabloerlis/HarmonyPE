@@ -17,7 +17,7 @@ Planejamento adaptável; atualizar este arquivo e o README sempre que uma decis�
 - [ ] Demonstrar atualização visual/algorítmica sem novo APK.
 
 ## Fase 3 — Desenvolvimento contextual
-- [ ] Registro de componentes e subelementos, menu contextual e inspeção implementados; edição reversível em tempo real pendente.
+- [ ] Registro de componentes e subelementos, menu contextual e inspeção implementados; edição reversível em tempo real implementada no LAB 0.1.5 (escala visual, deslocamento, opacidade, aplicar/desfazer/padrão); validação no aparelho pendente.
 - [ ] Observação, seleção, rascunho local e cópia JSON implementados; histórico múltiplo, marcações visuais e logs pendentes.
 - [ ] Autenticação por token granular em memória, revisão nativa e POST de Issue implementados; fila múltipla, deduplicação automática e acompanhamento pendentes.
 - [ ] Validar Issue real com feedback autorizado; estratégia de imagens e automação de agentes separadas.
