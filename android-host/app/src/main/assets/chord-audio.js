@@ -17,7 +17,7 @@
    if(!source||source===pendingSource){generation++;pendingSource=null;}
    if(!source||voice?.source===source)release();
   }
-  async function play(notes,source,duration=1.25){
+  async function play(notes,source,duration=1.25,melody=[]){
    duration=Number.isFinite(duration)?Math.max(.12,Math.min(12,duration)):1.25;
    const decay=Math.max(.06,duration-.05);
    const list=[...new Set(notes)].filter(n=>Number.isInteger(n)&&n>=0&&n<=127);
@@ -31,16 +31,18 @@
     const now=context.currentTime,bus=context.createGain(),oscillators=[];
     bus.gain.setValueAtTime(1,now);bus.connect(context.destination);
     const next={source,bus,oscillators};voice=next;pendingSource=null;
+    const events=list.map(n=>({midi:n,start:0,duration,gain:.22/Math.sqrt(list.length),type:"triangle"}));
+    for(const e of melody)if(Number.isInteger(e.midi)&&e.midi>=0&&e.midi<=127&&Number.isFinite(e.start)&&Number.isFinite(e.duration)&&e.start>=0&&e.start<duration&&e.duration>0)events.push({midi:e.midi,start:e.start,duration:Math.min(e.duration,duration-e.start),gain:.18,type:"sine"});
     let ended=0;
-    for(const n of list){
+    for(const e of events){const n=e.midi,t=now+e.start,d=e.duration,attack=Math.min(.012,d/3),tail=Math.max(attack+d/10,d-.05);
      const o=context.createOscillator(),g=context.createGain();
-     o.type="triangle";o.frequency.value=440*2**((n-69)/12);
-     g.gain.setValueAtTime(0,now);
-     g.gain.linearRampToValueAtTime(.22/Math.sqrt(list.length),now+.012);
-     g.gain.exponentialRampToValueAtTime(.001,now+decay);
+     o.type=e.type;o.frequency.value=440*2**((n-69)/12);
+     g.gain.setValueAtTime(0,t);
+     g.gain.linearRampToValueAtTime(e.gain,t+attack);
+     g.gain.exponentialRampToValueAtTime(.001,t+tail);
      o.connect(g);g.connect(bus);oscillators.push(o);
-     o.onended=()=>{o.disconnect();g.disconnect();if(++ended===list.length){bus.disconnect();if(voice===next)voice=null;}};
-     o.start(now);o.stop(now+duration);
+     o.onended=()=>{o.disconnect();g.disconnect();if(++ended===events.length){bus.disconnect();if(voice===next)voice=null;}};
+     o.start(t);o.stop(t+d);
     }
     return true;
    }catch(e){if(token===generation){pendingSource=null;release();throw e;}return false;}

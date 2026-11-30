@@ -4,6 +4,10 @@ Aplicativo Android experimental dedicado à análise harmônica, rearmonização
 
 **Estado:** planejamento inicial. O roteiro abaixo é vivo: etapas, tecnologias e prioridades podem ser revisadas conforme os testes no smartphone. Não considerar uma etapa concluída sem implementação e critérios de aceitação verificados.
 
+## Direção revisada — música real
+
+O objeto principal é uma música de extensão variável, com acordes na ordem e duração reais, e melodia independente no tempo. Gráficos do campo harmônico são ferramentas auxiliares. Rearmonização mantém a melodia e o tempo, considerando notas sobrepostas e contexto dos vizinhos; a análise de cobertura inicial não substitui análise de função, acento e resolução. Ver `docs/SONG.md`.
+
 ## Objetivo
 
 Construir → Analisar → Visualizar → Transformar → Comparar → Ouvir.

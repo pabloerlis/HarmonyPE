@@ -51,3 +51,6 @@ Registrar motivo, impacto, alternativa e validação de decisões arquiteturais.
 
 ### LAB 0.2.5
 - [ ] Cube Dance com 28 vértices, 48 arestas e caminhos mínimos; toro harmônico rotativo com 12 classes e 36 arestas; testes matemáticos adicionados, validação no aparelho pendente.
+
+## Revisão de direção — LAB 0.3.0
+A música real (sequência ordenada de duração arbitrária dentro dos recursos do aparelho, melodia independente e tempo musical) torna-se a unidade principal. Campo harmônico e exploração isolada são auxiliares. Implementação inicial: remover limite de 24 acordes, paginação, eventos MIDI monofônicos absolutos, análise por sobreposição temporal, preservação do tempo na rearmonização, reprodução A/B com melodia e gráficos por trechos. Próximos: entrada MIDI/MusicXML, editor piano-roll, métrica de acento/ornamentos/resolução, detecção de tonalidade local, otimização global e validação no Android.

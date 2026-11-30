@@ -1,5 +1,5 @@
 {
-  "version": "0.2.5",
+  "version": "0.3.0",
   "minHost": 3,
-  "notes": "Cube Dance (28 acordes, caminhos mínimos) e toro harmônico rotativo com seleção de notas e conexões por terças e quintas."
+  "notes": "Música como unidade de análise: sequência sem limite fixo de acordes, melodia temporal independente, cobertura melódica e contexto, timeline, A/B com melodia e gráficos paginados."
 }

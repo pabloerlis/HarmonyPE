@@ -3,6 +3,7 @@
  const G=HarmonyGeometry,R=Reharm,$=id=>document.getElementById(id),ns="http://www.w3.org/2000/svg";
  const C={fg:"#e2e8f0",muted:"#94a3b8",line:"#475569",active:"#2dd4bf",accent:"#fbbf24",fill:"#172235"};
  const modes={
+ timeline:["Linha do tempo musical","Acordes na sequência real e notas melódicas simultâneas. O eixo horizontal é o tempo em batidas; a altura das notas é MIDI. Toque em um acorde para selecionar o trecho."],
  chromatic:["Círculo cromático","Cada passo angular equivale a um semitom. O polígono representa as classes de altura do acorde, sem oitavas."],
  fifths:["Círculo de quintas","Cada passo angular equivale a sete semitons. O anel externo contém tríades maiores; o interno, suas relativas menores. Toque para ouvir e carregar."],
  tonnetz:["Tonnetz","Arestas: quintas e terças maiores/menores. Triângulos representam tríades maiores ou menores. Toque no centro de uma tríade para explorar."],
@@ -78,16 +79,18 @@
   text(cx,cy-r-9,"k"+v.k,{"font-weight":700,fill:C.active});add("circle",{cx,cy,r,fill:"none",stroke:C.line});line([cx-r,cy],[cx+r,cy]);line([cx,cy-r],[cx,cy+r]);add("circle",{cx,cy,r:2,fill:C.muted});
   if(v.phase!==null){const x=cx+r*v.magnitude*Math.cos(v.phase),y=cy-r*v.magnitude*Math.sin(v.phase);line([cx,cy],[x,y],{stroke:C.active,"stroke-width":2});add("circle",{cx:x,cy:y,r:4,fill:C.accent});}
   text(cx,cy+r+16,"|F| "+v.magnitude.toFixed(3),{"font-size":10});text(cx,cy+r+31,v.phase===null?"fase —":(v.phase*180/Math.PI).toFixed(1)+"°",{"font-size":10,fill:C.muted});});}
- const progressionModes=new Set(["matrix","trajectory","register"]);
+ const progressionModes=new Set(["matrix","trajectory","register","timeline"]);
  function progression(){return window.harmonyGeometryProgressions?.()||{current:[],original:[]};}
- function getSeq(){return progression()[$("geometrySource").value]||[];}
+ const S=HarmonySong;let windowStart=0;const W=16;
+ function fullSeq(){return progression()[$("geometrySource").value]||[];}
+ function getSeq(){return fullSeq().slice(windowStart,windowStart+W);}
  function preview(c){activate(c);}
  function clickable(g,fn){g.addEventListener("click",fn);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn();}});}
  function noSequence(){text(180,143,"Nenhuma progressão disponível",{fill:C.muted});text(180,164,"Adicione acordes no editor ou carregue o exemplo.",{"font-size":10,fill:C.muted});}
  function matrixGraph(seq){
   const kind=$("geometryMetric").value,mat=G.matrix(seq,kind),n=seq.length,size=Math.min(43,270/n),left=56,top=31,max=Math.max(kind==="jaccard"?1:0,...mat.flat().filter(Number.isFinite),1);
   const fmt=v=>v===null?"—":kind==="jaccard"?v.toFixed(2):String(v);
-  for(let i=0;i<n;i++){text(left+(i+.5)*size,top-7,String(i+1),{"font-size":Math.min(11,size*.65),fill:C.muted});text(left-8,top+(i+.5)*size+3,String(i+1),{"text-anchor":"end","font-size":Math.min(11,size*.65),fill:C.muted});}
+  for(let i=0;i<n;i++){text(left+(i+.5)*size,top-7,String(windowStart+i+1),{"font-size":Math.min(11,size*.65),fill:C.muted});text(left-8,top+(i+.5)*size+3,String(windowStart+i+1),{"text-anchor":"end","font-size":Math.min(11,size*.65),fill:C.muted});}
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=mat[i][j],x=left+j*size,y=top+i*size,g=add("g",{role:"button",tabindex:n<=12?0:-1,"aria-label":(i+1)+" "+seq[i].label+" para "+(j+1)+" "+seq[j].label+": "+fmt(v),"data-component":"geometry.matrix."+i+"."+j});
    add("rect",{x,y,width:size-1,height:size-1,rx:1,fill:v===null?C.fill:"rgb("+Math.round(20+90*v/max)+","+Math.round(43+160*v/max)+","+Math.round(55+130*v/max)+")",stroke:v===null?C.line:"none"},undefined,g);
    if(size>=24)text(x+size/2,y+size/2+4,fmt(v),{"font-size":kind==="jaccard"?9:11,fill:v!==null&&v/max>.65?"#071c22":C.fg},g);
@@ -112,7 +115,7 @@
   for(const [x,ns] of [[79,aa],[281,bb]])for(const n of ns){add("circle",{cx:x,cy:y(n),r:4,fill:C.active});text(x+(x<180?-9:9),y(n)+3,note(n),{"text-anchor":x<180?"end":"start","font-size":10});}
   text(180,291,m?"Custo: "+m.cost+" semitons":"Cardinalidades diferentes: sem atribuição",{"font-size":12,fill:C.accent});if(m)text(180,310,"Movimentos: "+m.moves.map(v=>(v.delta>0?"+":"")+v.delta).join(", "),{"font-size":10,fill:C.muted});
  }
- function syncPairs(seq){for(const id of ["geometryPairA","geometryPairB"]){const el=$(id),prev=el.value===""?NaN:Number(el.value);el.replaceChildren();seq.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=(i+1)+" · "+c.label;el.append(o);});if(seq.length)el.value=String(Number.isInteger(prev)&&prev>=0&&prev<seq.length?prev:(id==="geometryPairB"?Math.min(1,seq.length-1):0));}}
+ function syncPairs(seq){for(const id of ["geometryPairA","geometryPairB"]){const el=$(id),prev=el.value===""?NaN:Number(el.value);el.replaceChildren();seq.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=(windowStart+i+1)+" · "+c.label;el.append(o);});if(seq.length)el.value=String(Number.isInteger(prev)&&prev>=0&&prev<seq.length?prev:(id==="geometryPairB"?Math.min(1,seq.length-1):0));}}
  function cubeGraph(p){
   const current=G.cubeIdentify(p),target=Number($("geometryCubeTarget").value),path=current===null?null:G.cubePath(current,target),centers=[[90,83],[270,83],[270,238],[90,238]],coords=[];
   // Each of the four P/L hexatonic cycles is laid out as a hexagon. Augmented nodes bridge adjacent cycles.
@@ -134,12 +137,16 @@
   text(180,329,"12 vértices · 36 arestas periódicas",{"font-size":10,fill:C.muted});
   const strip=$("geometryTorusNotes");strip.replaceChildren();for(let pc=0;pc<12;pc++){const b=document.createElement("button");b.type="button";b.textContent=R.names[pc];b.setAttribute("aria-pressed",String(p.includes(pc)));b.dataset.component="geometry.torus.note."+pc;b.onclick=()=>togglePc(pc);strip.append(b);}
  }
- function togglePc(pc){const ns=window.HarmonyProgressionAudio.selection().notes;const next=ns.some(n=>G.mod(n)===pc)?ns.filter(n=>G.mod(n)!==pc):[...ns,60+pc];activate({notes:next});}
- function draw(){const current=window.HarmonyProgressionAudio.selection(),p=G.pcs(current.notes),mode=view.value;
-  s.replaceChildren();$("geometryTitle").textContent=modes[mode][0];$("geometryDescription").textContent=modes[mode][1];s.setAttribute("aria-label",modes[mode][0]);$("geometryChord").textContent=$("chord").textContent+" · "+p.length+" classes";
-  $("geometryCubeControls").hidden=mode!=="cube";$("geometryTorusControls").hidden=mode!=="torus";$("geometryTargetRow").hidden=mode!=="plr";$("geometryProgressionControls").hidden=!progressionModes.has(mode);$("geometryMetricRow").hidden=mode!=="matrix";$("geometryKRow").hidden=mode!=="trajectory";$("geometryPairRow").hidden=mode==="trajectory";$("geometryPairDetail").textContent="";
-  if(progressionModes.has(mode)){const seq=getSeq();syncPairs(seq);$("geometryChord").textContent=( $("geometrySource").value==="original"?"Original":"Atual")+" · "+seq.length+" acordes";if(!seq.length){noSequence();return;}if(mode==="matrix"){matrixGraph(seq);inspectPair(seq);}else if(mode==="trajectory")trajectoryGraph(seq);else registerGraph(seq);return;}
-  if(mode==="cube")cubeGraph(p);else if(mode==="torus")torusGraph(p);else if(mode==="plr")plrGraph(p);else if(mode==="sets")setGraph(p);else if(mode==="phases")phaseGraph(p);else if(mode==="chromatic")polygon(p);else if(mode==="fifths")fifths(p);else if(mode==="tonnetz")tonnetz(p);else if(mode==="intervals"){const v=G.intervals(p);bars(v,["IC1","IC2","IC3","IC4","IC5","IC6"],Math.max(4,Math.ceil(Math.max(...v)/4)*4),x=>String(x));}else if(mode==="fourier")bars(G.fourier(p).map(x=>x.magnitude),["k1","k2","k3","k4","k5","k6"],1,x=>x.toFixed(2));else distance(p);
+ function togglePc(pc){if($("geometryFocus").value==="song"){$("geometryFocus").value="piano";const c=progression().current[progression().selected];if(c)window.HarmonyProgressionAudio.load(c);}const ns=window.HarmonyProgressionAudio.selection().notes;const next=ns.some(n=>G.mod(n)===pc)?ns.filter(n=>G.mod(n)!==pc):[...ns,60+pc];activate({notes:next});}
+ function timelineGraph(seq){const pr=progression(),all=pr[$("geometrySource").value],spans=S.spans(all),visible=spans.slice(windowStart,windowStart+W),start=visible[0].start,end=visible.at(-1).end,x=t=>24+312*(t-start)/(end-start),events=S.overlap(pr.melody||[],start,end),lo=events.length?Math.min(...events.map(e=>e.midi)):60,hi=events.length?Math.max(...events.map(e=>e.midi)):72,y=n=>224-(n-lo)*145/Math.max(hi-lo,1);
+  for(const sp of visible){const a=x(sp.start),b=x(sp.end),g=add("g",{role:"button",tabindex:0,"aria-label":sp.chord.label+" tempo "+S.beat(sp.start),"data-component":"geometry.timeline."+sp.index});line([a,45],[a,258],{stroke:C.line,"stroke-dasharray":"3 4"},g);add("rect",{x:a,y:258,width:Math.max(1,b-a-1),height:32,rx:3,fill:sp.index===pr.selected?"#134e4a":C.fill,stroke:C.active},undefined,g);if(b-a>17)text((a+b)/2,277,sp.chord.label,{"font-size":Math.min(11,(b-a)/4)},g);clickable(g,()=>{if($("geometrySource").value==="current")window.harmonySongSelect?.(sp.index);preview(sp.chord);});}
+  for(const e of events){const a=x(start+e.start),b=x(start+e.start+e.duration),yy=y(e.midi);add("rect",{x:a,y:yy,width:Math.max(1,b-a-1),height:8,rx:2,fill:C.accent});if(b-a>20)text((a+b)/2,yy-3,R.names[e.midi%12],{"font-size":9,fill:C.fg});}
+  text(24,20,String(S.beat(start)),{"text-anchor":"start","font-size":10,fill:C.muted});text(336,20,String(S.beat(end)),{"text-anchor":"end","font-size":10,fill:C.muted});text(180,35,"Tempo musical",{"font-size":10,fill:C.muted});if(!events.length)text(180,135,"Sem melodia informada neste trecho",{"font-size":11,fill:C.muted});text(180,313,"Melodia (âmbar) · harmonia (verde)",{"font-size":10,fill:C.muted});}
+ function draw(){const mode=view.value,pr=progression(),songChord=pr.current[pr.selected],songFocus=$("geometryFocus").value==="song",current=songFocus?songChord:window.HarmonyProgressionAudio.selection(),p=G.pcs(current?.notes||[]);
+  s.replaceChildren();$("geometryTitle").textContent=modes[mode][0];$("geometryDescription").textContent=modes[mode][1];s.setAttribute("aria-label",modes[mode][0]);$("geometryChord").textContent=(songFocus?(songChord?.label||"Selecione um acorde da música"):$("chord").textContent)+" · "+p.length+" classes";
+  $("geometryCubeControls").hidden=mode!=="cube";$("geometryTorusControls").hidden=mode!=="torus";$("geometryTargetRow").hidden=mode!=="plr";$("geometryProgressionControls").hidden=!progressionModes.has(mode);$("geometryMetricRow").hidden=mode!=="matrix";$("geometryKRow").hidden=mode!=="trajectory";$("geometryPairRow").hidden=mode==="trajectory"||mode==="timeline";$("geometryFocusRow").hidden=progressionModes.has(mode);$("geometryWindowRow").hidden=!progressionModes.has(mode);$("geometryPairDetail").textContent="";
+  if(progressionModes.has(mode)){const full=fullSeq();windowStart=Math.min(windowStart,Math.max(0,Math.floor((full.length-1)/W)*W));const seq=getSeq();syncPairs(seq);$("geometryWindowText").textContent=full.length?(windowStart+1)+"–"+(windowStart+seq.length)+" / "+full.length:"0";$("geometryWindowPrev").disabled=windowStart===0;$("geometryWindowNext").disabled=windowStart+W>=full.length;$("geometryChord").textContent=($("geometrySource").value==="original"?"Original":"Atual")+" · "+full.length+" acordes";if(!seq.length){noSequence();return;}if(mode==="timeline")timelineGraph(seq);else if(mode==="matrix"){matrixGraph(seq);inspectPair(seq);}else if(mode==="trajectory")trajectoryGraph(seq);else registerGraph(seq);return;}
+  if(songFocus&&!songChord){noSequence();return;}if(mode==="cube")cubeGraph(p);else if(mode==="torus")torusGraph(p);else if(mode==="plr")plrGraph(p);else if(mode==="sets")setGraph(p);else if(mode==="phases")phaseGraph(p);else if(mode==="chromatic")polygon(p);else if(mode==="fifths")fifths(p);else if(mode==="tonnetz")tonnetz(p);else if(mode==="intervals"){const v=G.intervals(p);bars(v,["IC1","IC2","IC3","IC4","IC5","IC6"],Math.max(4,Math.ceil(Math.max(...v)/4)*4),x=>String(x));}else if(mode==="fourier")bars(G.fourier(p).map(x=>x.magnitude),["k1","k2","k3","k4","k5","k6"],1,x=>x.toFixed(2));else distance(p);
  }
  // Each mathematical view shares the existing piano selection, without modifying the progression.
  function syncSound(){const b=$("geometrySound");b.setAttribute("aria-pressed",String(sound));b.setAttribute("aria-label",sound?"Silenciar gráficos":"Ativar som dos gráficos");b.title=b.getAttribute("aria-label");$("geometrySoundCross").classList.toggle("sound-hidden",sound);$("geometrySoundWaves").classList.toggle("sound-hidden",!sound);}
@@ -147,13 +154,14 @@
  view.onchange=()=>{try{localStorage.setItem("harmony.geometryView",view.value);}catch(_){}draw();};
  for(let r=0;r<12;r++)for(const minor of [false,true]){const opt=document.createElement("option");opt.value=r+":"+Number(minor);opt.textContent=R.names[r]+(minor?"m":"");$("geometryTarget").append(opt);}
  $("geometryTarget").onchange=draw;
+ $("geometryFocus").onchange=draw;$("geometryWindowPrev").onclick=()=>{windowStart=Math.max(0,windowStart-W);draw();};$("geometryWindowNext").onclick=()=>{windowStart+=W;draw();};
  for(const c of G.cubeNodes){const o=document.createElement("option");o.value=c.id;o.textContent=R.names[c.root]+(c.quality==="aug"?"+":c.quality);$("geometryCubeTarget").append(o);}
  $("geometryCubeTarget").onchange=draw;
  for(const id of ["geometryRotation","geometryTilt"])$(id).oninput=draw;
- for(const id of ["geometrySource","geometryMetric","geometryK","geometryPairA","geometryPairB"])$(id).onchange=draw;
+ for(const id of ["geometryMetric","geometryK","geometryPairA","geometryPairB"])$(id).onchange=draw;$("geometrySource").onchange=()=>{windowStart=0;draw();};
  $("geometryHearA").onclick=()=>{const c=getSeq()[Number($("geometryPairA").value)];if(c)preview(c);};
  $("geometryHearB").onclick=()=>{const c=getSeq()[Number($("geometryPairB").value)];if(c)preview(c);};
- window.harmonyGeometryProgressionChanged=()=>{if(progressionModes.has(view.value))draw();};
+ window.harmonyGeometryProgressionChanged=()=>draw();
  $("tonic").addEventListener("change",draw);
- window.harmonyGeometryRender=()=>{if(!progressionModes.has(view.value))draw();};syncSound();draw();
+ window.harmonyGeometryRender=()=>{if(!progressionModes.has(view.value)&&$("geometryFocus").value==="piano")draw();};syncSound();draw();
 })();

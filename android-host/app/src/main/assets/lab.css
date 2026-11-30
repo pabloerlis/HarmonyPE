@@ -27,3 +27,5 @@
 #geometryProgressionControls[hidden],#geometryMetricRow[hidden],#geometryKRow[hidden],#geometryPairRow[hidden]{display:none}#geometryPairDetail{min-height:1em}#geometryGraph g[role=button]{cursor:pointer}#geometryGraph g[role=button]:focus-visible{outline:2px solid #fbbf24}
 
 #geometryCubeControls[hidden],#geometryTorusControls[hidden]{display:none}#geometryCubePath{overflow-wrap:anywhere}#geometryTorusControls input[type=range]{padding:0;accent-color:#2dd4bf;border:0;background:transparent}.torus-notes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.torus-notes button{min-width:0;padding:6px 2px;font-size:12px}.torus-notes button[aria-pressed=true]{background:#134e4a;border-color:#2dd4bf;color:#5eead4}
+
+#geometryFocusRow[hidden],#geometryWindowRow[hidden]{display:none}#songMelody{box-sizing:border-box;width:100%;background:#172235;color:#e2e8f0;border:1px solid #64748b;border-radius:8px;font:inherit;padding:8px;resize:vertical}#songTitle{box-sizing:border-box;width:100%;background:#172235;color:#e2e8f0;border:1px solid #64748b;border-radius:8px;padding:10px;font:inherit}#progPage,#geometryWindowText{align-self:center;white-space:nowrap}
