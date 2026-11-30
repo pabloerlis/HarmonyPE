@@ -1,0 +1,47 @@
+# Arquitetura do HarmonyPE Lab
+
+## Decisões iniciais (revisáveis)
+
+Hospedeiro Android Kotlin + WebView local; laboratório HTML/CSS/TypeScript, SVG/Canvas/WebGL e áudio de conferência via Web Audio. Usar bibliotecas livres quando úteis. Avaliar compatibilidade e desempenho antes de consolidar dependências. O núcleo harmônico deve ser independente da UI. Não carregar DEX/JAR nativos remotamente.
+
+## Distribuição e segurança
+
+- APK instala pacote LAB de recuperação e infraestrutura nativa: armazenamento privado, atualização, WebView, autenticação, feedback e interfaces nativas mínimas.
+- GitHub Actions gera bundle estático autocontido, manifesto com versão LAB, commit, compatibilidade do host, hashes e assinatura. Publicar artefatos/releases acessíveis pelo app; não depender de artefatos temporários para distribuição.
+- Atualizador verifica manifesto, autenticidade e hashes, protege contra path traversal e zip bombs, valida compatibilidade, instala em diretório temporário, ativa atomicamente e retém versão anterior. Nunca executar bundle inválido. A chave pública fica no host; chave de assinatura fora do repositório. Definir procedimento de recuperação/rotação.
+- Modo seguro e painel de atualização nativos independentes do LAB; rollback, recarregar, logs, status, canal experimental/estável e commit ativo. Sem internet, manter versão local.
+- WebView serve somente conteúdo local aprovado; restringir navegação externa, permissões, origens e bridge. Token nunca acessível ao JS. Separar dados do usuário do bundle para preservar projetos.
+- Alterações no host, permissões, APIs nativas ou protocolo incompatível exigem APK novo. Distribuição experimental privada por instalação direta; política de loja deve ser reavaliada antes de publicar.
+
+## Organização proposta
+
+```text
+android-host/
+laboratory/
+  src/
+    harmony-core/
+    techniques/
+    geometry/
+    audio/
+    components/
+    contextual/
+  assets/
+distribution/
+tests/
+docs/
+.github/workflows/
+```
+
+## Feedback contextual
+
+Cada componente interativo terá ID estável, tipo, tela, módulo e referência de origem mapeados à versão. Pressionamento prolongado ou modo inspetor dedicado, sem interferir nos gestos normais; seleção também de subelementos geométricos. Menu: melhoria, bug, aparência, comportamento, posição, dimensões, propriedades e inspeção. Alterações tipadas, reversíveis e pré-visualizadas; não editar código arbitrário por meio do app.
+
+Capturar ID, revisão/versão, tela, contexto harmônico (notas, tonalidade, progressão, técnica), propriedades antes/depois, resolução, logs pertinentes, texto, anotações visuais opcionais. Permitir agrupar várias marcações e revisar o envio. Nunca enviar tokens, dados privados ou logs sem filtragem. Exportar JSON local mesmo sem conexão.
+
+Integração: criar Issue no repositório HarmonyPE via API GitHub, com resumo e JSON formatado. Autenticação nativa com token granular limitado a Issues (ou fluxo OAuth/Device Flow se configurado); proteger credenciais usando Android Keystore. Nenhum segredo embutido. Capturas de tela não têm upload genérico garantido pela API de Issues; validar uma estratégia explícita e autorizada antes de publicar imagens. Repositório público: alertar e solicitar confirmação antes do envio.
+
+Fila local com identificador único, tentativas controladas, deduplicação e confirmação pelo ID real da Issue. Consultar estado, comentários, labels e versão de correção; validação pelo usuário. Envio não implica execução automática por IA; agente/automação é etapa separada. Permitir ajustes locais e desfazer; mudanças só viram padrão após implementação/versionamento.
+
+## Versionamento e qualidade
+
+Versões HOST e LAB independentes; commit exibido no app; alterações no catálogo com IDs/versionamento. Testes matemáticos, regressões, responsividade, acessibilidade, segurança de updates, recuperação e reprodução sonora. Testar no smartphone antes de considerar entrega validada.
