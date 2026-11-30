@@ -1,0 +1,11 @@
+"use strict";
+const assert=require("node:assert/strict"),Q=require("../app/src/main/assets/feedback-queue.js");
+const d=(id,note="melhoria")=>({schema:1,id,target:{id:"map.field.0"},note,context:{midi:[60]},viewport:{}});
+let a=Q.put([],d("a"),"t1");a=Q.put(a,d("b"),"t2");assert.equal(a.length,2);
+a=Q.put(a,d("a","editado"),"t3");assert.equal(a.length,2);assert.equal(a.find(e=>e.draft.id==="a").created,"t1");
+a=Q.sent(a,"a","t4");assert.equal(a.find(e=>e.draft.id==="a").status,"sent");
+assert.throws(()=>Q.put(a,d("a"),"t5"));assert.equal(Q.remove(a,"a").length,1);
+assert.equal(Q.clean([a[0],a[0],null]).length,1);
+assert.throws(()=>Q.put([],d("bad/id"),"t"));assert.throws(()=>Q.put([],d("x"," "),"t"));
+let full=[];for(let i=0;i<50;i++)full=Q.put(full,d("id"+i),"t");assert.throws(()=>Q.put(full,d("overflow"),"t"));assert.equal(Q.put(full,d("id0","alterado"),"t").length,50);
+console.log("Feedback queue: multiple drafts, edits, confirmation, validation and limits passed.");

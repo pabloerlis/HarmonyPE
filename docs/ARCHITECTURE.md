@@ -57,3 +57,7 @@ Modo de inspeção explícito com IDs estáveis, seleção sem disparar ações,
 ## LAB 0.1.5 — edição visual contextual
 
 Ajustes tipados e limitados por componente: escala visual, posição X/Y e opacidade. Prévia imediata via regras CSSOM em folha local dedicada; não aceita CSS/JS arbitrário. Aplicar persiste os overrides por ID no localStorage; desfazer recupera o valor anterior da sessão de edição e Padrão restaura os valores originais após aplicar. Fechar descarta prévia não salva. O JSON de feedback inclui before/after, unidades e indicador saved. Ajustes são locais, não alteram o código no GitHub. Escala e deslocamento são transformações visuais, não reflow; podem sobrepor elementos. Alterações nativas desnecessárias, protocolo 2 preservado. Testar no aparelho.
+
+## LAB 0.1.6 — fila de feedback
+
+Até 50 solicitações locais com ID individual, snapshot harmônico, propriedades visuais, edição, exclusão e estados pendente/enviada. Rascunhos existentes são recuperados; troca de componente salva a solicitação anterior se houver observação. Envio individual pelo fluxo nativo já existente, sem novo APK. Estado enviada somente após callback do host confirmando a criação. Não repetir automaticamente POST ambíguo; número da Issue e deduplicação no servidor ainda exigem evolução nativa. Nenhum envio automático.

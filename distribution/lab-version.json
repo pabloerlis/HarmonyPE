@@ -1,5 +1,5 @@
 {
-  "version": "0.1.5",
+  "version": "0.1.6",
   "minHost": 2,
-  "notes": "Editor visual contextual: tamanho, posição X/Y, opacidade, prévia, aplicar, desfazer e padrão. Exporta valores antes/depois na Issue."
+  "notes": "Fila offline de solicitações, edição e recuperação de rascunhos, envio individual e histórico local de confirmações."
 }
