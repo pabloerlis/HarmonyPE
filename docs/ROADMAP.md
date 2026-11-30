@@ -29,9 +29,9 @@ Planejamento adaptável; atualizar este arquivo e o README sempre que uma decis�
 - [ ] Validar toque, zoom, desempenho, legibilidade e orientação no smartphone.
 
 ## Fases 7–9 — Rearmonização
-- [ ] Implementar catálogo básico em lotes, com teoria, exemplos, operadores e visualização.
+- [ ] Primeiro lote de operadores implementado no LAB 0.2.0: substituição diatônica, trítono, empréstimo modal, inversão, extensão de sétima e preparação V7/SubV7. Demais famílias pendentes.
 - [ ] Gerar alternativas e justificar compatibilidade com melodia/baixo; controlar técnicas, tensão, complexidade, cromatismo, estilo e movimento das vozes.
-- [ ] Editor de progressões/melodia opcional, ritmo, reprodução A/B e loop, projetos locais, histórico e exportação.
+- [ ] Editor inicial de progressões, nota melódica opcional, referência A/B e reprodução sequencial implementados no LAB 0.2.0; ritmo variável, loop, projetos múltiplos e exportação pendentes.
 - [ ] Testes por técnica, transposição, inversões, grafia e contraexemplos.
 
 ## Fases 10–12 — Expansão

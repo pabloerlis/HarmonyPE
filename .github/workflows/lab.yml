@@ -33,6 +33,8 @@ jobs:
           node android-host/tests/feedback-queue.test.js
           node --check android-host/app/src/main/assets/annotation-ui.js
           node android-host/tests/annotation.test.js
+          node --check android-host/app/src/main/assets/progression.js
+          node android-host/tests/reharm.test.js
       - name: Package LAB
         run: python3 distribution/package-lab.py
       - name: Publish LAB

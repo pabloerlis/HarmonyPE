@@ -1,5 +1,5 @@
 {
-  "version": "0.1.9",
+  "version": "0.2.0",
   "minHost": 3,
-  "notes": "Acompanhamento de Issues, número confirmado, recuperação por ID, estado remoto e versão de correção indicada por etiqueta. Requer HOST 0.4.0."
+  "notes": "Editor de progressões, referência A/B, seis famílias iniciais de rearmonização e filtro opcional por nota melódica."
 }
