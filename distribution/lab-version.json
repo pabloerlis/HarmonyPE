@@ -1,5 +1,5 @@
 {
-  "version": "0.2.1",
+  "version": "0.2.2",
   "minHost": 3,
-  "notes": "Duração individual dos acordes, controle de BPM, loop, destaque de reprodução e preservação do ritmo na comparação A/B."
+  "notes": "Atlas matemático: círculo cromático, quintas, Tonnetz, vetor intervalar, Fourier e vizinhança de condução de vozes; gráficos sincronizados com o piano."
 }

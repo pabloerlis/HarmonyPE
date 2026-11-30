@@ -25,7 +25,7 @@ Planejamento adaptável; atualizar este arquivo e o README sempre que uma decis�
 ## Fases 4–6 — Laboratório musical inicial
 - [ ] Núcleo com notas absolutas, classes, acordes, escalas, intervalos, tonalidade, funções e testes.
 - [ ] Piano de duas oitavas selecionável, navegação que preserva seleção, cifra, fundamental/baixo, reconhecimento de múltiplas hipóteses, áudio local.
-- [ ] Polígonos, Tonnetz, quintas, grafo e condução de vozes interativos e sincronizados; testes de geometria e PLR.
+- [ ] Atlas matemático LAB 0.2.2: círculo cromático, quintas, Tonnetz de tríades, vetor intervalar, magnitude DFT e vizinhança por custo mínimo de condução (classes distintas de mesma cardinalidade até seis). Testes adicionados; validação visual no aparelho, PLR, Spiral Array, orbifolds e demais representações pendentes. Ver `GEOMETRY.md`.
 - [ ] Validar toque, zoom, desempenho, legibilidade e orientação no smartphone.
 
 ## Fases 7–9 — Rearmonização

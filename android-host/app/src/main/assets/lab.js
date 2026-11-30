@@ -22,6 +22,7 @@ function render(){
  for(let o=0;o<2;o++)for(const n of [0,2,4,5,7,9,11])piano.append(key(start+o*12+n,"white"));
  for(let o=0;o<2;o++)for(const [n,x] of [[1,1],[3,2],[6,4],[8,5],[10,6]])piano.append(key(start+o*12+n,"black",(o*7+x)*100/14));
  draw(p);
+ window.harmonyGeometryRender?.();
 }
 const ns="http://www.w3.org/2000/svg";
 function svg(tag,attrs,text){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;return e}
