@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minHost": 3,
-  "notes": "Editor de progressões, referência A/B, seis famílias iniciais de rearmonização e filtro opcional por nota melódica."
+  "notes": "Duração individual dos acordes, controle de BPM, loop, destaque de reprodução e preservação do ritmo na comparação A/B."
 }

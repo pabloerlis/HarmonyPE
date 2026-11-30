@@ -31,7 +31,7 @@ Planejamento adaptável; atualizar este arquivo e o README sempre que uma decis�
 ## Fases 7–9 — Rearmonização
 - [ ] Primeiro lote de operadores implementado no LAB 0.2.0: substituição diatônica, trítono, empréstimo modal, inversão, extensão de sétima e preparação V7/SubV7. Demais famílias pendentes.
 - [ ] Gerar alternativas e justificar compatibilidade com melodia/baixo; controlar técnicas, tensão, complexidade, cromatismo, estilo e movimento das vozes.
-- [ ] Editor inicial de progressões, nota melódica opcional, referência A/B e reprodução sequencial implementados no LAB 0.2.0; ritmo variável, loop, projetos múltiplos e exportação pendentes.
+- [ ] Editor inicial de progressões, nota melódica opcional, referência A/B e reprodução sequencial implementados no LAB 0.2.0; ritmo por acorde (0,5–8 tempos), BPM de 40–200, loop e destaque de reprodução implementados no LAB 0.2.1; validação no aparelho, projetos múltiplos e exportação pendentes.
 - [ ] Testes por técnica, transposição, inversões, grafia e contraexemplos.
 
 ## Fases 10–12 — Expansão
