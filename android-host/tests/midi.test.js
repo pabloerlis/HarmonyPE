@@ -1,0 +1,14 @@
+"use strict";
+const assert=require("node:assert/strict"),M=require("../app/src/main/assets/midi-import.js"),S=require("../app/src/main/assets/song-model.js");
+const be=(n,k)=>Array.from({length:k},(_,i)=>Math.floor(n/256**(k-i-1))%256),str=s=>[...s].map(c=>c.charCodeAt(0));
+const track=events=>[...str("MTrk"),...be(events.length,4),...events];
+const header=[...str("MThd"),...be(6,4),0,1,0,2,1,224];
+const m=[0,255,81,3,7,161,32,0,144,64,100,131,96,128,64,0,0,144,67,100,131,96,128,67,0,0,255,47,0];
+const h=[0,145,48,100,0,52,100,0,55,100,135,64,129,48,0,0,52,0,0,55,0,0,255,47,0];
+const bytes=Uint8Array.from([...header,...track(m),...track(h)]),d=M.parse(bytes);
+assert.equal(d.tracks.length,2);assert.equal(d.bpm,120);assert.equal(d.end,960);assert.equal(d.tracks[0].notes.length,2);assert.equal(d.tracks[1].notes.length,3);
+const song=M.build(d,"0:0","1:1",1);assert.equal(song.seq.length,2);assert.equal(song.seq[0].label,"C");assert.equal(song.melody.length,2);assert.equal(S.total(song.seq),960);
+const nc=M.build(d,"0:0","none",1);assert.equal(nc.seq[0].label,"N.C.");assert(S.rank(nc.seq,S.spans(nc.seq)[0],nc.melody,0,"major").length>0);
+assert.throws(()=>M.build(d,"1:1","none",1),/monofônica/);assert.throws(()=>M.build(d,"0:0","0:0",1));assert.throws(()=>M.parse(bytes.slice(0,-1)));
+const odd={...d,end:1000};assert.equal(S.total(M.build(odd,"0:0","1:1",1).seq),1000);
+console.log("MIDI: SMF format 1, running status, tempo, track/channel separation, chords, melody and truncation passed.");

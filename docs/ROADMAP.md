@@ -54,3 +54,6 @@ Registrar motivo, impacto, alternativa e validação de decisões arquiteturais.
 
 ## Revisão de direção — LAB 0.3.0
 A música real (sequência ordenada de duração arbitrária dentro dos recursos do aparelho, melodia independente e tempo musical) torna-se a unidade principal. Campo harmônico e exploração isolada são auxiliares. Implementação inicial: remover limite de 24 acordes, paginação, eventos MIDI monofônicos absolutos, análise por sobreposição temporal, preservação do tempo na rearmonização, reprodução A/B com melodia e gráficos por trechos. Próximos: entrada MIDI/MusicXML, editor piano-roll, métrica de acento/ornamentos/resolução, detecção de tonalidade local, otimização global e validação no Android.
+
+### LAB 0.3.1 / HOST 0.5.0
+- [ ] Importação MIDI local com seleção de trilha/canal, grade harmônica, segmentos sem acorde, preservação da duração e primeira harmonização de melodia isolada. Testes adicionados; compilação, assinatura/instalação e validação Android pendentes. MusicXML e análise de ornamentação continuam pendentes.

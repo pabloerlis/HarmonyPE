@@ -21,7 +21,7 @@
    duration=Number.isFinite(duration)?Math.max(.12,Math.min(12,duration)):1.25;
    const decay=Math.max(.06,duration-.05);
    const list=[...new Set(notes)].filter(n=>Number.isInteger(n)&&n>=0&&n<=127);
-   if(!list.length)return false;
+   if(!list.length&&!melody.length){stop(source);return true;}
    const token=++generation;pendingSource=source;
    try{
     context ||= createContext();
@@ -33,6 +33,7 @@
     const next={source,bus,oscillators};voice=next;pendingSource=null;
     const events=list.map(n=>({midi:n,start:0,duration,gain:.22/Math.sqrt(list.length),type:"triangle"}));
     for(const e of melody)if(Number.isInteger(e.midi)&&e.midi>=0&&e.midi<=127&&Number.isFinite(e.start)&&Number.isFinite(e.duration)&&e.start>=0&&e.start<duration&&e.duration>0)events.push({midi:e.midi,start:e.start,duration:Math.min(e.duration,duration-e.start),gain:.18,type:"sine"});
+    if(!events.length){bus.disconnect();voice=null;return true;}
     let ended=0;
     for(const e of events){const n=e.midi,t=now+e.start,d=e.duration,attack=Math.min(.012,d/3),tail=Math.max(attack+d/10,d-.05);
      const o=context.createOscillator(),g=context.createGain();

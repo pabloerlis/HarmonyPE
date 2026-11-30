@@ -13,9 +13,9 @@ import java.util.zip.*;
 import javax.net.ssl.HttpsURLConnection;
 
 final class LabStore {
-    static final int HOST_PROTOCOL=3;
+    static final int HOST_PROTOCOL=4;
     static final String EMBEDDED="embedded";
-    static final String EMBEDDED_VERSION="0.1.9";
+    static final String EMBEDDED_VERSION="0.3.1";
     static final String REPO="pabloerlis/HarmonyPE";
     static final int MAX_ZIP=8*1024*1024, MAX_EXPANDED=16*1024*1024, MAX_FILES=128;
     static final Set<String> REQUIRED=new HashSet<>(Arrays.asList("index.html","lab.css","lab.js","harmonic-map.js","chord-audio.js"));

@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
-  "minHost": 3,
-  "notes": "Música como unidade de análise: sequência sem limite fixo de acordes, melodia temporal independente, cobertura melódica e contexto, timeline, A/B com melodia e gráficos paginados."
+  "version": "0.3.1",
+  "minHost": 4,
+  "notes": "Importação MIDI local (HOST 0.5.0), seleção de faixa/canal, harmonia estimada por grade, harmonização de melodia sem acompanhamento, duração preservada."
 }
