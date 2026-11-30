@@ -7,7 +7,7 @@ Planejamento adaptável; atualizar este arquivo e o README sempre que uma decis�
 
 ## Fase 1 — APK base
 - [x] Criar projeto Android hospedeiro, UI local embarcada, layout responsivo PT-BR. Código inicial em `android-host/` (host Java, HTML/CSS/JS embarcado). A validação visual ainda depende do aparelho.
-- [ ] Gerar APK de teste por CI, publicar caminho de download verificável, identificar versão. Pipeline Android Lab APK configurado; versão 0.1.0, build ainda não validado.
+- [x] Gerar APK de teste por CI, publicar caminho de download verificável, identificar versão. Build 0.1.0 validado pelo GitHub Actions (46432350739); [APK publicado](https://github.com/pabloerlis/HarmonyPE/releases/tag/host-v0.1.0-build-46432350739).
 - [ ] Instalar e abrir offline no smartphone; confirmar com usuário.
 
 ## Fase 2 — Atualizações LAB
