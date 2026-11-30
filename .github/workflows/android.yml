@@ -35,15 +35,19 @@ jobs:
           fi
           test -f "$SDK_ROOT/platforms/android-35/android.jar"
           test -x "$SDK_ROOT/build-tools/35.0.0/aapt2"
+      - name: Test harmonic map
+        run: |
+          node --check android-host/app/src/main/assets/lab.js
+          node android-host/tests/harmonic-map.test.js
       - name: Build APK
         run: gradle -p android-host :app:assembleDebug --no-daemon
       - name: Prepare versioned artifact
         run: |
           mkdir -p dist
-          cp android-host/app/build/outputs/apk/debug/app-debug.apk dist/HarmonyPE-Lab-0.1.0-debug.apk
+          cp android-host/app/build/outputs/apk/debug/app-debug.apk dist/HarmonyPE-Lab-0.1.1-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: HarmonyPE-Lab-0.1.0
+          name: HarmonyPE-Lab-0.1.1
           path: dist/*.apk
           if-no-files-found: error
       - name: Publish standalone APK
@@ -51,5 +55,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="host-v0.1.0-build-${GITHUB_RUN_ID}"
-          gh release create "$TAG" dist/HarmonyPE-Lab-0.1.0-debug.apk --target "$GITHUB_SHA" --title "HarmonyPE Host 0.1.0 experimental" --notes "APK de depuração para validação em smartphone. LAB embarcado, sem atualizações remotas nesta etapa." --prerelease
+          TAG="host-v0.1.1-build-${GITHUB_RUN_ID}"
+          gh release create "$TAG" dist/HarmonyPE-Lab-0.1.1-debug.apk --target "$GITHUB_SHA" --title "HarmonyPE Host 0.1.1 experimental" --notes "APK de depuração para validação em smartphone. LAB embarcado, sem atualizações remotas nesta etapa." --prerelease

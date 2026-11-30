@@ -39,3 +39,7 @@ Analisar tonalidade, funções e ritmo; gerar candidatos; validar notas melódic
 ## Referências a consultar
 
 Randy Felts, Reharmonization Techniques; Mark Levine, The Jazz Theory Book; Dmitri Tymoczko, A Geometry of Music; Joseph N. Straus, Introduction to Post-Tonal Theory; David Lewin, Generalized Musical Intervals and Transformations; Open Music Theory. Usar exemplos próprios e respeitar licenças.
+
+## Mapa harmônico expandido (LAB 0.1.1)
+
+Visualização radial por grau, com sete acordes diatônicos no anel interno (tríades ou tétrades), e anéis externos de V7 e SubV7 de preparação ou empréstimos do modo paralelo. Somente candidatos com ao menos uma classe de altura externa à escala aparecem nos anéis externos. Preparações para tríades diminutas não são geradas neste protótipo. Acordes selecionáveis carregam o piano; a tonalidade é escolhida explicitamente. Maior e menor natural suportados. A distância radial é categórica, não métrica de tensão ou condução de vozes. A relação de empréstimo é por grau, não resolução obrigatória. Futuras expansões: ii–V, diminutos de passagem, mediantes cromáticas, outros modos, tensões, relações entre acordes e filtros combináveis.

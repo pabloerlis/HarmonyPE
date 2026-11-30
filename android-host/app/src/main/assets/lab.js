@@ -25,8 +25,44 @@ function render(){
 }
 const ns="http://www.w3.org/2000/svg";
 function svg(tag,attrs,text){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;return e}
-function point(n,r){const a=n*Math.PI/6;return [150+r*Math.sin(a),135-r*Math.cos(a)]}
-function draw(p){const s=el("polygon");s.replaceChildren(svg("circle",{cx:150,cy:135,r:95,fill:"none",stroke:"#64748b"}));if(p.length>1)s.append(svg(p.length===2?"polyline":"polygon",{points:p.map(n=>point(n,95).join(",")).join(" "),fill:p.length===2?"none":"#0d948844",stroke:"#2dd4bf","stroke-width":3}));for(let n=0;n<12;n++){const [x,y]=point(n,95),[lx,ly]=point(n,117);s.append(svg("circle",{cx:x,cy:y,r:p.includes(n)?6:3,fill:p.includes(n)?"#2dd4bf":"#64748b"}),svg("text",{x:lx,y:ly+4,"text-anchor":"middle",fill:p.includes(n)?"#2dd4bf":"#e5e7eb","font-size":12},names[n]));}}
+let activeMap=null;
+for(let k=0;k<12;k++){const o=document.createElement("option");o.value=k;o.textContent=HarmonyMap.keys[k];el("tonic").append(o);}
+for(const id of ["tonic","mode","structure","expansion"])el(id).onchange=()=>{activeMap=null;draw(pcs());};
+const mapPoint=(i,r)=>{const a=i*2*Math.PI/7;return [200+r*Math.sin(a),210-r*Math.cos(a)]};
+const colors={field:"#2dd4bf",dominant:"#fbbf24",sub:"#c084fc",borrow:"#60a5fa"};
+function draw(p){
+ const s=el("polygon"),family=el("expansion").value;
+ const m=HarmonyMap.makeMap(Number(el("tonic").value),el("mode").value,el("structure").value==="seventh",family);
+ const group=[...m.core,...m.inner,...m.outer],radius={field:73,dominant:122,sub:174,borrow:174};
+ const same=c=>p.length===c.pcs.length&&p.every((n,i)=>n===c.pcs[i]);
+ s.replaceChildren();
+ for(const [r,col] of [[73,colors.field],[122,colors.dominant],[174,family==="prep"?colors.sub:colors.borrow]]){
+  if(r===122&&family==="borrow")continue;
+  s.append(svg("circle",{cx:200,cy:210,r,fill:"none",stroke:col,"stroke-opacity":.28,"stroke-width":1.2,"stroke-dasharray":r===73?"none":"4 5"}));
+ }
+ for(const c of [...m.inner,...m.outer]){
+  const [x,y]=mapPoint(c.degree,radius[c.family]),[a,b]=mapPoint(c.degree,73);
+  s.append(svg("line",{x1:x,y1:y,x2:a,y2:b,stroke:colors[c.family],"stroke-opacity":.45,"stroke-width":1.4,"stroke-dasharray":c.family==="borrow"?"4 4":"none"}));
+ }
+ s.append(svg("text",{x:200,y:205,"text-anchor":"middle","font-size":23,fill:"#f1f5f9","font-weight":700},m.tonic),svg("text",{x:200,y:224,"text-anchor":"middle","font-size":11,fill:"#94a3b8"},m.mode==="major"?"MAIOR":"MENOR"));
+ for(const c of group){
+  const [x,y]=mapPoint(c.degree,radius[c.family]),col=colors[c.family],matched=same(c);
+  const width=c.family==="field"?57:67;
+  const g=svg("g",{transform:"translate("+x+" "+y+")",role:"button",tabindex:0,"aria-label":c.label+" "+c.relation,"aria-pressed":matched,"data-component":"map."+c.family+"."+c.degree,class:"chord-node"});
+  g.append(svg("rect",{x:-width/2,y:-18,width,height:36,rx:9,fill:matched?"#334155":"#172235",stroke:col,"stroke-width":matched?3:1.3}),
+   svg("text",{x:0,y:-1,"text-anchor":"middle",fill:"#f8fafc","font-size":13,"font-weight":700},c.label),
+   svg("text",{x:0,y:12,"text-anchor":"middle",fill:col,"font-size":9.5},c.family==="borrow"?"Paralelo":c.relation));
+  const activate=()=>{activeMap=c;selection=new Set(c.intervals.map(n=>start+c.root+n));render();};
+  g.addEventListener("click",activate);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}});
+  s.append(g);
+ }
+ const legend=el("mapLegend");legend.replaceChildren();
+ for(const [key,label] of family==="prep"?[["field","Campo harmônico"],["dominant","V7 externos"],["sub","SubV7"]]:[["field","Campo harmônico"],["borrow","Empréstimos do modo paralelo"]]){
+  const item=document.createElement("span"),dot=document.createElement("i");dot.className="legend-"+key;item.append(dot,document.createTextNode(label));legend.append(item);
+ }
+ const selected=activeMap&&same(activeMap)?activeMap:group.find(same);
+ el("mapDetail").textContent=selected?selected.label+" · "+selected.relation+(selected.family==="dominant"||selected.family==="sub"?" → "+m.core[selected.degree].label:selected.family==="borrow"?" · empréstimo do modo paralelo":" · diatônico"):"Selecione um acorde no mapa para carregar suas notas no piano.";
+}
 el("prev").onclick=()=>{start=Math.max(0,start-12);render()};el("next").onclick=()=>{start=Math.min(96,start+12);render()};
 el("clear").onclick=()=>{selection.clear();render()};el("example").onclick=()=>{start=48;selection=new Set([48,55,59,62,64]);render()};
 el("listen").onclick=async()=>{if(!selection.size)return;try{context ||= new (window.AudioContext||window.webkitAudioContext)();await context.resume();const now=context.currentTime;for(const n of selection){const o=context.createOscillator(),g=context.createGain();o.type="triangle";o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.22/Math.sqrt(selection.size),now+.02);g.gain.exponentialRampToValueAtTime(.001,now+1.2);o.connect(g).connect(context.destination);o.start(now);o.stop(now+1.25);}}catch(e){el("bass").textContent+=" · Áudio indisponível";}};
