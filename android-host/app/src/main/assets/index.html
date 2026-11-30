@@ -24,6 +24,10 @@
 <div class="visual-range"><label for="visualY">Posição vertical <output id="visualYValue">0 px</output></label><input id="visualY" type="range"></div>
 <div class="visual-range"><label for="visualOpacity">Opacidade <output id="visualOpacityValue">100%</output></label><input id="visualOpacity" type="range"></div>
 <div class="visual-actions"><button id="visualUndo" type="button">Desfazer</button><button id="visualReset" type="button">Padrão</button><button id="visualApply" type="button">Aplicar</button></div><p id="visualMessage" class="hint" aria-live="polite"></p></details>
+<details class="visual-editor"><summary>Marcações gráficas</summary>
+<p id="markCount" class="hint"></p><div id="markList"></div>
+<div class="visual-actions"><button id="markStart" type="button">Marcar no componente</button><button id="markClear" type="button">Limpar pontos</button></div>
+<p class="hint">Marque posições na interface e descreva cada ponto. Coordenadas relativas ao componente, sem captura de tela.</p></details>
 <label for="inspectCategory">Tipo de melhoria</label><select id="inspectCategory"><option>Melhoria</option><option>Bug</option><option>Aparência</option><option>Comportamento</option><option>Posição e dimensões</option><option>Harmonia e áudio</option></select>
 <label for="inspectNote">Observação</label><textarea id="inspectNote" rows="3" maxlength="3000" placeholder="Descreva o que deve mudar..."></textarea>
 <div class="inspect-actions"><button id="inspectReselect" type="button">Outro elemento</button><button id="inspectSave" type="button">Salvar na fila</button><a id="inspectSend" href="https://appassets.androidplatform.net/feedback-request" role="button">Revisar e enviar ao GitHub</a></div>
@@ -33,4 +37,6 @@
 <div class="queue-tabs"><button id="queuePending" type="button" aria-pressed="true">Pendentes</button><button id="queueSent" type="button" aria-pressed="false">Enviadas</button></div>
 <p id="queueInfo" class="hint" aria-live="polite"></p><div id="queueList"></div>
 <p class="hint">O envio é individual e requer confirmação. Em caso de falha, confira as Issues no GitHub antes de repetir.</p>
-</aside><script src="harmonic-map.js"></script><script src="chord-audio.js"></script><script src="lab.js"></script><script src="feedback-model.js"></script><script src="visual-model.js"></script><script src="visual-editor.js"></script><script src="feedback-queue.js"></script><script src="feedback.js"></script></body></html>
+</aside>
+<div id="markOverlay" class="mark-overlay" hidden aria-label="Modo de marcação"><svg id="markCanvas" aria-label="Área de marcação do componente"></svg><div class="mark-toolbar"><p id="markStatus" aria-live="polite"></p><div><button id="markCenter" type="button">Centro</button><button id="markUndo" type="button">Desfazer</button><button id="markDone" type="button">Concluir</button></div></div></div>
+<script src="harmonic-map.js"></script><script src="chord-audio.js"></script><script src="lab.js"></script><script src="feedback-model.js"></script><script src="visual-model.js"></script><script src="visual-editor.js"></script><script src="feedback-queue.js"></script><script src="annotation-model.js"></script><script src="annotation-ui.js"></script><script src="feedback.js"></script></body></html>

@@ -61,3 +61,7 @@ Ajustes tipados e limitados por componente: escala visual, posição X/Y e opaci
 ## LAB 0.1.6 — fila de feedback
 
 Até 50 solicitações locais com ID individual, snapshot harmônico, propriedades visuais, edição, exclusão e estados pendente/enviada. Rascunhos existentes são recuperados; troca de componente salva a solicitação anterior se houver observação. Envio individual pelo fluxo nativo já existente, sem novo APK. Estado enviada somente após callback do host confirmando a criação. Não repetir automaticamente POST ambíguo; número da Issue e deduplicação no servidor ainda exigem evolução nativa. Nenhum envio automático.
+
+## LAB 0.1.7 — marcações gráficas
+
+Overlay SVG temporário sobre o componente real selecionado, com destaque do contorno e até 12 pontos numerados. Coordenadas x/y normalizadas no retângulo visual do componente (0 a 1), nota opcional de até 180 caracteres por ponto. Desfazer último ponto, remover individualmente, limpar e concluir. Pontos preservados no rascunho e na fila de feedback; enviados no campo annotations do JSON existente. Nenhuma captura de tela ou upload de imagem. Sem nova API nativa. Validação de toque no aparelho pendente.

@@ -2,14 +2,14 @@
 (function(){
  const $=id=>document.getElementById(id),sheet=$("inspectSheet"),queueSheet=$("queueSheet"),toggle=$("inspectToggle"),note=$("inspectNote"),category=$("inspectCategory"),Q=FeedbackQueue;
  const KEY="harmony.feedback.queue.v1",DRAFT="harmony.feedback.draft";
- let enabled=false,target=null,selectedNode=null,draftId="",captured=null,items=[],tab="pending",outbound=null,priorVisual=null;
+ let enabled=false,target=null,selectedNode=null,draftId="",captured=null,items=[],tab="pending",outbound=null,priorVisual=null,markers=[];
  const newId=()=>globalThis.crypto?.randomUUID?.()||"feedback-"+Date.now()+"-"+Math.random().toString(36).slice(2);
  const stamp=()=>new Date().toISOString();
  const clone=o=>JSON.parse(JSON.stringify(o));
  try{items=Q.clean(JSON.parse(localStorage.getItem(KEY)||"[]"));}catch(_){}
  function saveQueue(next){localStorage.setItem(KEY,JSON.stringify(next));items=next;updateCount();}
  function updateCount(){$("queueCount").textContent=items.filter(e=>e.status==="pending").length;}
- function persist(){try{localStorage.setItem(DRAFT,JSON.stringify({target,id:draftId,category:category.value,note:note.value,captured,priorVisual}));}catch(_){}}
+ function persist(){try{localStorage.setItem(DRAFT,JSON.stringify({target,id:draftId,category:category.value,note:note.value,captured,priorVisual,markers}));}catch(_){}}
  function context(){return {context:window.harmonyFeedbackContext(),viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio}};}
  function draft(){
   if(!target)throw Error("Selecione um elemento.");
@@ -17,6 +17,7 @@
   const d=FeedbackModel.buildDraft(draftId,target,category.value,note.value,snapshot.context,snapshot.viewport);
   const current=window.HarmonyVisual?.changes(target.id)||null;
   d.visualChanges=priorVisual&&current?{...current,before:priorVisual.before,after:JSON.stringify(current.before)===JSON.stringify(current.after)?priorVisual.after:current.after,saved:JSON.stringify(current.before)===JSON.stringify(current.after)?priorVisual.saved:current.saved}:current||priorVisual;
+  d.annotations={schema:1,space:"component-bounding-box",points:AnnotationModel.clean(markers)};
   return d;
  }
  function saveCurrent(){
@@ -24,15 +25,16 @@
   const d=draft();saveQueue(Q.put(items,d,stamp()));priorVisual=d.visualChanges;persist();
  }
  function reset(){
-  selectedNode?.classList.remove("inspect-selected");selectedNode=null;target=null;draftId="";captured=null;priorVisual=null;note.value="";category.selectedIndex=0;
+  selectedNode?.classList.remove("inspect-selected");selectedNode=null;target=null;draftId="";captured=null;priorVisual=null;markers=[];window.HarmonyMarks?.set(null,[],null);note.value="";category.selectedIndex=0;
   try{localStorage.removeItem(DRAFT);}catch(_){}
  }
- function clearEditor(){window.HarmonyVisual?.close();sheet.hidden=true;selectedNode?.classList.remove("inspect-selected");selectedNode=null;}
+ function clearEditor(){window.HarmonyMarks?.close();window.HarmonyVisual?.close();sheet.hidden=true;selectedNode?.classList.remove("inspect-selected");selectedNode=null;}
  function layout(){document.body.classList.toggle("inspect-sheet-open",!sheet.hidden||!queueSheet.hidden);}
  function open(){
   if(!target)return;
   queueSheet.hidden=true;sheet.hidden=false;layout();
   window.HarmonyVisual?.select(target.id);
+  window.HarmonyMarks?.set(target,markers,()=>{markers=window.HarmonyMarks.get();persist();});
   $("inspectTarget").textContent=target.label+" · "+target.id;
   $("inspectMeta").textContent=target.width+" × "+target.height+" px · "+target.x+", "+target.y;
  }
@@ -48,7 +50,7 @@
  $("inspectSave").onclick=()=>{try{const d=draft();saveQueue(Q.put(items,d,stamp()));priorVisual=d.visualChanges;clearEditor();reset();showQueue();}catch(e){fail(e);}};
  note.addEventListener("input",persist);category.addEventListener("change",persist);
  function pick(e){
-  if(!enabled||!queueSheet.hidden||sheet.contains(e.target)||toggle.contains(e.target)||$("queueOpen").contains(e.target))return;
+  if(window.HarmonyMarks?.active()||!enabled||!queueSheet.hidden||sheet.contains(e.target)||toggle.contains(e.target)||$("queueOpen").contains(e.target))return;
   const node=e.target.closest?.("[data-component]");if(!node)return;
   e.preventDefault();e.stopImmediatePropagation();
   if(target?.id!==node.dataset.component){if(!safeSave())return;clearEditor();reset();}
@@ -63,7 +65,7 @@
  try{
   const saved=JSON.parse(localStorage.getItem(DRAFT)||"null");
   if(saved?.target&&/^[A-Za-z0-9.-]{1,100}$/.test(saved.target.id)){
-   target=saved.target;draftId=saved.id||newId();note.value=String(saved.note||"").slice(0,3000);captured=saved.captured||context();priorVisual=saved.priorVisual||null;
+   target=saved.target;draftId=saved.id||newId();note.value=String(saved.note||"").slice(0,3000);captured=saved.captured||context();priorVisual=saved.priorVisual||null;markers=AnnotationModel.clean(saved.markers);
    if(FeedbackModel.categories.includes(saved.category))category.value=saved.category;
    if(items.some(e=>e.draft.id===draftId&&e.status==="sent"))reset();
   }
@@ -78,7 +80,7 @@
   for(const entry of shown){
    const d=entry.draft,card=document.createElement("article");card.className="queue-entry";
    const title=document.createElement("strong");title.textContent=d.category+" · "+d.target.label;
-   const meta=document.createElement("p");meta.className="hint";meta.textContent=d.target.id+" · "+new Date(entry.updated).toLocaleString("pt-BR");
+   const meta=document.createElement("p");meta.className="hint";meta.textContent=d.target.id+" · "+new Date(entry.updated).toLocaleString("pt-BR")+(d.annotations?.points?.length?" · "+d.annotations.points.length+" ponto(s)":"");
    const text=document.createElement("p");text.className="queue-note";text.textContent=d.note;
    const actions=document.createElement("div");actions.className="queue-actions";
    if(tab==="pending"){
@@ -91,7 +93,7 @@
  }
  function showQueue(){clearEditor();queueSheet.hidden=false;tab="pending";renderQueue();layout();}
  function edit(entry){
-  const d=entry.draft;reset();target=clone(d.target);draftId=d.id;category.value=d.category;note.value=d.note;captured={context:clone(d.context),viewport:clone(d.viewport)};priorVisual=d.visualChanges||null;
+  const d=entry.draft;reset();target=clone(d.target);draftId=d.id;category.value=d.category;note.value=d.note;captured={context:clone(d.context),viewport:clone(d.viewport)};priorVisual=d.visualChanges||null;markers=AnnotationModel.clean(d.annotations?.points);
   setMode(true);open();persist();
  }
  $("queueOpen").onclick=()=>{if(!safeSave())return;reset();showQueue();};

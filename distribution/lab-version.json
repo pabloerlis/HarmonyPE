@@ -1,5 +1,5 @@
 {
-  "version": "0.1.6",
+  "version": "0.1.7",
   "minHost": 2,
-  "notes": "Fila offline de solicitações, edição e recuperação de rascunhos, envio individual e histórico local de confirmações."
+  "notes": "Marcações numeradas no componente, notas por ponto, desfazer e coordenadas relativas no JSON do feedback."
 }

@@ -1,0 +1,12 @@
+"use strict";
+const assert=require("node:assert/strict"),m=require("../app/src/main/assets/annotation-model.js");
+const r={left:10,top:20,width:200,height:100};
+assert.deepEqual(m.point(r,110,45),{x:.5,y:.25,note:""});
+assert.equal(m.point(r,9,45),null);assert.equal(m.point({...r,width:0},10,20),null);
+assert.deepEqual(m.point(r,210,120),{x:1,y:1,note:""});
+let p=[];for(let i=0;i<14;i++)p=m.add(p,r,110,45);assert.equal(p.length,12);
+p=m.edit(p,0,"a".repeat(200));assert.equal(p[0].note.length,180);
+assert.equal(m.clean([{x:Infinity,y:0},{x:-1,y:0},{x:.3,y:.6,note:"ok"}]).length,1);
+assert.equal(m.add([],r,-2,50).length,0);
+assert.equal(m.clean(JSON.parse(JSON.stringify(p))).length,12);
+console.log("Annotation model: normalized points, bounds, limit, notes, serialization passed.");
