@@ -17,6 +17,29 @@
   for(let r=0;r<12;r++)for(const [q,iv] of Object.entries(qualities)){const notes=iv.map(n=>48+r+n),target=pcs(notes);if(target.length!==p.length)continue;const d=distance(p,target),key=target.join(",");if(d===0||seen.has(key))continue;seen.add(key);out.push({root:r,quality:q,notes,distance:d,common:target.filter(n=>p.includes(n)).length});}
   return out.sort((a,b)=>a.distance-b.distance||b.common-a.common||a.root-b.root||a.quality.localeCompare(b.quality)).slice(0,limit);
  }
- const api={mod,pcs,circular,fifths,intervals,fourier,tonnetz,distance,neighbors};
+ // P, L, R are involutions on the 24 major/minor triads.
+ function triad(r,minor=false){return {root:mod(r),minor:!!minor,notes:[0,minor?3:4,7].map(n=>48+mod(r)+n)};}
+ function identifyTriad(ns){const p=pcs(ns);if(p.length!==3)return null;for(let r=0;r<12;r++)for(const m of [false,true]){const c=triad(r,m);if(p.join()===pcs(c.notes).join())return c;}return null;}
+ function plr(c,op){if(!c||!["P","L","R"].includes(op))return null;const d=op==="P"?0:op==="L"?(c.minor?-4:4):(c.minor?3:-3);return triad(c.root+d,!c.minor);}
+ const triadKey=c=>c.root+":"+Number(c.minor);
+ function plrPath(from,to){if(!from||!to)return null;const q=[{c:from,steps:[]}],seen=new Set([triadKey(from)]);
+  for(let i=0;i<q.length;i++){const {c,steps}=q[i];if(triadKey(c)===triadKey(to))return steps;for(const op of ["P","L","R"]){const next=plr(c,op),key=triadKey(next);if(seen.has(key))continue;seen.add(key);q.push({c:next,steps:[...steps,{op,chord:next}]});}}return null;
+ }
+ function transform(ns,t=0,invert=false){return pcs(ns.map(n=>(invert?-n:n)+t));}
+ const cmp=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0;};
+ // Canonical representative by numeric lexicographic order of the full T/I orbit.
+ // Explicitly not a claim to reproduce Forte or Rahn prime-form conventions.
+ function canonical(ns){const p=pcs(ns),orbit=[];for(const inv of [false,true])for(let t=0;t<12;t++)orbit.push(transform(p,t,inv));return orbit.sort(cmp)[0];}
+ function setInfo(ns){const p=pcs(ns),key=canonical(p).join(),transpositions=[],inversions=[],forms=new Set();
+  for(let t=0;t<12;t++){const a=transform(p,t),b=transform(p,t,true);forms.add(a.join());forms.add(b.join());if(a.join()===p.join())transpositions.push(t);if(b.join()===p.join())inversions.push(t);}
+  return {p,key,canonical:canonical(p),orbitSize:forms.size,transpositions,inversions,complement:Array.from({length:12},(_,i)=>i).filter(n=>!p.includes(n))};
+ }
+ let catalog;
+ function zPartners(ns){const p=pcs(ns);if(p.length<4||p.length>8)return [];if(!catalog){catalog=new Map();const seen=new Set();
+  for(let mask=0;mask<4096;mask++){const a=Array.from({length:12},(_,i)=>i).filter(i=>mask&(1<<i));if(a.length<4||a.length>8)continue;const c=canonical(a),key=c.join();if(seen.has(key))continue;seen.add(key);const k=a.length+":"+intervals(c).join();if(!catalog.has(k))catalog.set(k,[]);catalog.get(k).push(c);}
+ }
+ const key=canonical(p).join();return (catalog.get(p.length+":"+intervals(p).join())||[]).filter(c=>c.join()!==key).map(c=>c.slice());
+ }
+ const api={mod,pcs,circular,fifths,intervals,fourier,tonnetz,distance,neighbors,triad,identifyTriad,plr,plrPath,transform,canonical,setInfo,zPartners};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.HarmonyGeometry=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

@@ -42,3 +42,6 @@ Planejamento adaptável; atualizar este arquivo e o README sempre que uma decis�
 ## Política de mudança
 
 Registrar motivo, impacto, alternativa e validação de decisões arquiteturais. Manter etapas pequenas, reversíveis e testáveis. Preferir atualizações do LAB; recompilar host apenas quando necessário. Acompanhar melhorias por GitHub Issues e relacionar commits/versões. Não fechar solicitação antes de confirmação quando exigir teste no smartphone.
+
+### LAB 0.2.3
+- [ ] Atlas ampliado com PLR e caminho mínimo, simetrias T/I, classes Z-relacionadas e fases DFT. Testes matemáticos adicionados; publicação e validação Android pendentes.

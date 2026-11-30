@@ -21,3 +21,9 @@ LAB 0.2.2 — primeira implementação. Preserva o mapa harmônico funcional ori
 - Retículas de afinação: distinguir razões justas de temperamento igual e erro em cents.
 
 Não confundir métricas geométricas com percepção universal de consonância ou regras de rearmonização. Validar cada visualização com invariantes, casos conhecidos e teste interativo no Android.
+
+## LAB 0.2.3 — Transformações, conjuntos e fase
+- PLR: P(r)=r, L(major r)=minor r+4, R(major r)=minor r−3; inversas para menor. BFS no grafo de 24 tríades minimiza número de operações, não semitons ou preferência musical. Fonte: https://viva.pressbooks.pub/openmusictheory/chapter/neo-riemannian-triadic-progressions/
+- Conjuntos: representante lexicográfico de toda a órbita T/I (não denominado forma prima de Forte ou Rahn). Exibe complemento, cardinalidade da órbita, estabilizadores T/I e classes Z-relacionadas entre cardinalidades 4–8, computadas por enumeração dos 4096 subconjuntos. As alternativas são tocáveis. Fonte: https://viva.pressbooks.pub/openmusictheory/chapter/set-class-and-prime-form/
+- Fourier: seis planos complexos normalizados, fase em graus com convenção exp(-iθ). Fase não definida para coeficiente nulo. Fonte: https://open.bu.edu/items/80fd52de-5afa-4657-845a-57e5ad504d2c
+- O áudio do atlas possui identificador próprio, de modo que silenciar o atlas não interrompe diretamente fontes distintas.

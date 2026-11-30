@@ -1,5 +1,5 @@
 {
-  "version": "0.2.2",
+  "version": "0.2.3",
   "minHost": 3,
-  "notes": "Atlas matemático: círculo cromático, quintas, Tonnetz, vetor intervalar, Fourier e vizinhança de condução de vozes; gráficos sincronizados com o piano."
+  "notes": "Atlas com PLR e caminhos mínimos, conjuntos T/I e relações Z, seis planos de Fourier com fase e magnitude."
 }

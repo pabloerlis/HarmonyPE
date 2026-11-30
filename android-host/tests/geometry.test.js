@@ -16,3 +16,14 @@ assert(G.fourier(Array.from({length:12},(_,i)=>i)).every(x=>x.magnitude<1e-10));
 assert(G.fourier([]).every(x=>x.magnitude===0&&x.phase===null));
 const n=G.neighbors([0,4,7],R.qualities);assert(n.length&&n[0].distance===1);assert(n.every((c,i)=>i===0||c.distance>=n[i-1].distance));
 console.log("Geometry: interval classes, lattice triangles, Fourier invariance, assignment distance, ranking passed.");
+
+for(let r=0;r<12;r++)for(const m of [false,true]){const c=G.triad(r,m);assert.deepEqual(G.identifyTriad(c.notes),c);for(const op of ["P","L","R"]){const next=G.plr(c,op);assert.deepEqual(G.plr(next,op),c);assert.equal(G.pcs(c.notes).filter(n=>G.pcs(next.notes).includes(n)).length,2);assert.equal(G.distance(c.notes,next.notes),op==="R"?2:1);}
+ for(let j=0;j<12;j++)for(const mode of [false,true]){const dest=G.triad(j,mode),path=G.plrPath(c,dest);assert(path);let curr=c;for(const s of path){curr=G.plr(curr,s.op);assert.deepEqual(curr,s.chord);}assert.deepEqual(curr,dest);}}
+assert.equal(G.plr(G.triad(0),"L").root,4);assert.equal(G.plr(G.triad(0),"R").root,9);
+const set=[0,1,4,6];for(let t=0;t<12;t++)for(const inv of [false,true])assert.deepEqual(G.canonical(set),G.canonical(G.transform(set,t,inv)));
+assert.equal(G.setInfo([0,4,8]).orbitSize,4);
+assert.equal(G.setInfo([0,4,8]).transpositions.length,3);
+assert(G.zPartners(set).some(p=>p.join()===G.canonical([0,1,3,7]).join()));
+assert(G.zPartners(set).every(p=>G.intervals(p).join()===G.intervals(set).join()&&G.canonical(p).join()!==G.canonical(set).join()));
+for(const c of G.fourier([0,4,7])){const d=G.fourier([1,5,8])[c.k-1];if(c.phase!==null)assert(Math.abs(Math.sin((d.phase-c.phase+2*Math.PI*c.k/12)/2))<1e-10);}
+console.log("PLR: 24 triads, involutions, paths; sets: T/I invariance, symmetry, Z-relations; Fourier: phase shift passed.");
