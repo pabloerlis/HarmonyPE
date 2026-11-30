@@ -23,6 +23,8 @@ jobs:
           node --check android-host/app/src/main/assets/lab.js
           node android-host/tests/harmonic-map.test.js
           node android-host/tests/chord-audio.test.js
+          node --check android-host/app/src/main/assets/feedback.js
+          node android-host/tests/feedback.test.js
       - name: Package LAB
         run: python3 distribution/package-lab.py
       - name: Publish LAB

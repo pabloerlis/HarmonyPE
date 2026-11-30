@@ -20,7 +20,8 @@ public final class MainActivity extends Activity {
     private LinearLayout panel;
     private volatile String serving=LabStore.EMBEDDED;
     private final ExecutorService executor=Executors.newSingleThreadExecutor();
-    private boolean busy,closed;
+    private boolean busy,closed,feedbackDialog;
+    private String feedbackToken;
     @Override public void onCreate(Bundle state){
         super.onCreate(state);store=new LabStore(this);store.cleanup();
         getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
@@ -45,8 +46,8 @@ public final class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         if(Build.VERSION.SDK_INT>=24){ServiceWorkerController sw=ServiceWorkerController.getInstance();sw.getServiceWorkerWebSettings().setBlockNetworkLoads(true);sw.getServiceWorkerWebSettings().setAllowFileAccess(false);sw.getServiceWorkerWebSettings().setAllowContentAccess(false);sw.setServiceWorkerClient(new ServiceWorkerClient(){@Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request){return denied();}});}
         web.setWebViewClient(new WebViewClient(){
-            @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
-            @Override public boolean shouldOverrideUrlLoading(WebView v,String url){return true;}
+            @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(r.isForMainFrame()&&r.hasGesture()&&(ORIGIN+"feedback-request").equals(r.getUrl().toString()))reviewFeedback();return true;}
+            @Override public boolean shouldOverrideUrlLoading(WebView v,String url){if(Build.VERSION.SDK_INT<24&&(ORIGIN+"feedback-request").equals(url))reviewFeedback();return true;}
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
                 if(!"GET".equals(r.getMethod()))return denied();return serve(r.getUrl().toString());
             }
@@ -72,14 +73,14 @@ public final class MainActivity extends Activity {
             return new WebResourceResponse(mime,ext.equals("png")||ext.equals("webp")||ext.equals("woff2")?null:"UTF-8",200,"OK",headers,stream);
         }catch(Exception e){return denied();}
     }
-    private void load(String id){serving=id;web.stopLoading();web.loadUrl(ORIGIN+"index.html");status.setText("HOST 0.2.0 · "+store.info(id));}
+    private void load(String id){serving=id;web.stopLoading();web.loadUrl(ORIGIN+"index.html");status.setText("HOST 0.3.0 · "+store.info(id));}
     private void setBusy(boolean value,String text){busy=value;update.setEnabled(!value);menu.setEnabled(!value);status.setText(text);}
     private void post(Runnable action){runOnUiThread(()->{if(!closed)action.run();});}
-    private void fail(Exception e){setBusy(false,"HOST 0.2.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Atualização não aplicada").setMessage(e.getMessage()==null?"Falha de rede ou pacote inválido.":e.getMessage()).setPositiveButton("OK",null).show();}
+    private void fail(Exception e){setBusy(false,"HOST 0.3.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Atualização não aplicada").setMessage(e.getMessage()==null?"Falha de rede ou pacote inválido.":e.getMessage()).setPositiveButton("OK",null).show();}
     private void check(){
         if(busy)return;setBusy(true,"Consultando GitHub…");
         executor.execute(()->{try{LabStore.Release r=store.latest();post(()->{
-            setBusy(false,"HOST 0.2.0 · "+store.info(serving));
+            setBusy(false,"HOST 0.3.0 · "+store.info(serving));
             if(r==null){new AlertDialog.Builder(this).setMessage("Nenhum pacote LAB compatível publicado.").setPositiveButton("OK",null).show();return;}
             if(LabStore.compare(r.version,store.version(store.active()))<0||r.id().equals(store.active())){new AlertDialog.Builder(this).setMessage("O laboratório já está atualizado.").setPositiveButton("OK",null).show();return;}
             new AlertDialog.Builder(this).setTitle("LAB "+r.version).setMessage("Revisão "+r.commit.substring(0,8)+"\n"+r.notes+"\n\nBaixar e ativar pacote do repositório HarmonyPE?").setNegativeButton("Cancelar",null).setPositiveButton("Atualizar",(d,w)->install(r)).show();
@@ -89,13 +90,64 @@ public final class MainActivity extends Activity {
         setBusy(true,"Baixando LAB…");
         executor.execute(()->{try{store.install(r,t->post(()->status.setText(t)));post(()->{setBusy(false,"Atualização concluída");load(store.active());});}catch(Exception e){post(()->fail(e));}});
     }
+    private void reviewFeedback(){
+        if(busy||feedbackDialog)return;
+        feedbackDialog=true;
+        web.evaluateJavascript("(function(){try{return JSON.stringify(window.harmonyFeedbackDraft())}catch(e){return null}})()",raw->{
+            try{
+                Object value=new org.json.JSONTokener(raw==null?"null":raw).nextValue();
+                if(!(value instanceof String)||((String)value).length()>16000)throw new IOException("Abra o modo laboratório, selecione um elemento e escreva uma observação.");
+                org.json.JSONObject draft=new org.json.JSONObject((String)value);
+                if(draft.getInt("schema")!=1||!draft.getString("id").matches("[A-Za-z0-9-]{1,80}"))throw new IOException("Rascunho inválido.");
+                org.json.JSONObject target=draft.getJSONObject("target");
+                if(!target.getString("id").matches("[A-Za-z0-9.-]{1,100}"))throw new IOException("Componente inválido.");
+                String category=draft.getString("category");
+                if(!Arrays.asList("Melhoria","Bug","Aparência","Comportamento","Posição e dimensões","Harmonia e áudio").contains(category))throw new IOException("Categoria inválida.");
+                String note=draft.getString("note").trim();if(note.isEmpty()||note.length()>3000)throw new IOException("Observação inválida.");
+                draft.put("host","0.3.0").put("lab",store.info(serving));
+                String title="["+category+"] "+target.getString("id");
+                // All text sent is displayed in the native review. No token is ever passed to LAB.
+                String json=draft.toString(2),body=note+"\n\nContexto HarmonyPE:\n\n````json\n"+json.replace("`","\\u0060")+"\n````\n\nID: "+draft.getString("id");
+                String id=draft.getString("id");
+                AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Revisar Issue pública")
+                    .setMessage("O repositório é público. Revise antes de publicar. Não inclua dados privados ou credenciais.\n\n"+title+"\n\n"+body)
+                    .setNegativeButton("Cancelar",null)
+                    .setNeutralButton("Copiar JSON",(di,n)->{android.content.ClipboardManager cb=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);cb.setPrimaryClip(android.content.ClipData.newPlainText("HarmonyPE feedback",json));Toast.makeText(this,"JSON copiado",Toast.LENGTH_SHORT).show();})
+                    .setPositiveButton("Continuar",(di,n)->authorizeFeedback(id,title,body)).create();
+                dialog.setOnDismissListener(di->feedbackDialog=false);dialog.show();
+            }catch(Exception e){feedbackDialog=false;new AlertDialog.Builder(this).setMessage(e.getMessage()==null?"Rascunho indisponível.":e.getMessage()).setPositiveButton("OK",null).show();}
+        });
+    }
+    private void authorizeFeedback(String id,String title,String body){
+        if(feedbackToken!=null){confirmFeedback(id,title,body,feedbackToken);return;}
+        EditText input=new EditText(this);input.setSingleLine(true);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);input.setHint("Token granular do GitHub");input.setSaveEnabled(false);if(Build.VERSION.SDK_INT>=26)input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        LinearLayout container=new LinearLayout(this);container.setOrientation(LinearLayout.VERTICAL);container.setPadding(dp(20),dp(8),dp(20),0);
+        TextView info=new TextView(this);info.setText("Crie um token de acesso pessoal granular para o repositório HarmonyPE, com permissão Issues: Read and write. O token fica apenas na memória desta sessão; não é enviado ao laboratório.");
+        container.addView(info);container.addView(input);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Autorizar GitHub").setView(container)
+            .setNeutralButton("Criar token",(d,n)->{try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/settings/personal-access-tokens/new")));}catch(Exception ignored){}})
+            .setNegativeButton("Cancelar",null).setPositiveButton("Continuar",(d,n)->{String token=input.getText().toString().trim();input.setText("");if(!token.matches("[A-Za-z0-9_]{20,250}")){Toast.makeText(this,"Token inválido",Toast.LENGTH_LONG).show();return;}feedbackToken=token;confirmFeedback(id,title,body,token);}).create();
+        dialog.getWindow();dialog.show();dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
+    private void confirmFeedback(String id,String title,String body,String token){
+        new AlertDialog.Builder(this).setTitle("Publicar no GitHub?").setMessage(title+"\n\nO conteúdo revisado será publicado como Issue pública.").setNegativeButton("Cancelar",null)
+            .setPositiveButton("Publicar",(d,n)->{
+                setBusy(true,"Enviando Issue…");
+                executor.execute(()->{try{
+                    int number=FeedbackClient.send(token,title,body);
+                    post(()->{setBusy(false,"HOST 0.3.0 · "+store.info(serving));web.evaluateJavascript("window.harmonyFeedbackSent&&window.harmonyFeedbackSent("+org.json.JSONObject.quote(id)+")",null);
+                        new AlertDialog.Builder(this).setTitle("Issue #"+number+" publicada").setMessage("Feedback registrado no GitHub.").setPositiveButton("OK",null).setNeutralButton("Abrir Issue",(di,k)->{try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/pabloerlis/HarmonyPE/issues/"+number)));}catch(Exception ignored){}}).show();
+                    });
+                }catch(Exception e){post(()->{feedbackToken=null;setBusy(false,"HOST 0.3.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Envio não confirmado").setMessage("O rascunho foi preservado. Confira as Issues antes de reenviar para evitar duplicidade.\n\n"+(e instanceof IOException?e.getMessage():"Falha de comunicação.")).setPositiveButton("OK",null).show();});}});
+            }).show();
+    }
     private void options(){
-        String[] labels={"Recarregar laboratório","Restaurar versão anterior · "+store.version(store.previous()),"Modo seguro · LAB embarcado","Ativar LAB embarcado"};
+        String[] labels={"Recarregar laboratório","Restaurar versão anterior · "+store.version(store.previous()),"Modo seguro · LAB embarcado","Ativar LAB embarcado","Esquecer token do GitHub"};
         new AlertDialog.Builder(this).setTitle("HarmonyPE · Laboratório").setItems(labels,(d,n)->{
-            try{if(n==0)load(store.active());else if(n==1){store.rollback();load(store.active());}else if(n==2){load(LabStore.EMBEDDED);status.setText("Modo seguro · "+store.info(LabStore.EMBEDDED));}else{store.activate(LabStore.EMBEDDED);load(store.active());}}catch(Exception e){fail(e);}
+            try{if(n==0)load(store.active());else if(n==1){store.rollback();load(store.active());}else if(n==2){load(LabStore.EMBEDDED);status.setText("Modo seguro · "+store.info(LabStore.EMBEDDED));}else if(n==3){store.activate(LabStore.EMBEDDED);load(store.active());}else{feedbackToken=null;Toast.makeText(this,"Token removido da sessão",Toast.LENGTH_SHORT).show();}}catch(Exception e){fail(e);}
         }).show();
     }
     @Override protected void onPause(){super.onPause();if(web!=null)web.onPause();}
     @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
-    @Override protected void onDestroy(){closed=true;executor.shutdownNow();if(web!=null){web.destroy();web=null;}super.onDestroy();}
+    @Override protected void onDestroy(){closed=true;feedbackToken=null;executor.shutdownNow();if(web!=null){web.destroy();web=null;}super.onDestroy();}
 }

@@ -1,5 +1,5 @@
 {
-  "version": "0.1.3",
-  "minHost": 1,
-  "notes": "Primeira atualização independente do APK: identificação LAB 0.1.3 e painel nativo de atualização. Mantém o mapa e o áudio da versão anterior."
+  "version": "0.1.4",
+  "minHost": 2,
+  "notes": "Modo laboratório: seleção contextual, observações, exportação JSON e envio revisado ao GitHub (host 0.3.0 necessário)."
 }

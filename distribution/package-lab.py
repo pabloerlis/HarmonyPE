@@ -15,7 +15,7 @@ with zipfile.ZipFile(dist / "lab.zip", "w", compression=zipfile.ZIP_DEFLATED) as
         assert re.fullmatch(r"[A-Za-z0-9_-]+\.(html|css|js|json|svg|png|webp|woff2)", f.name)
         data = f.read_bytes()
         if f.name == "index.html":
-            data = data.decode().replace("LAB embarcado 0.1.2", "LAB " + version).encode()
+            data = data.decode().replace("LAB embarcado 0.1.4", "LAB " + version).encode()
         z.writestr(f.name, data)
 data = (dist / "lab.zip").read_bytes()
 assert 0 < len(data) <= 8 * 1024 * 1024

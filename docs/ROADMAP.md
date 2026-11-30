@@ -17,9 +17,9 @@ Planejamento adaptável; atualizar este arquivo e o README sempre que uma decis�
 - [ ] Demonstrar atualização visual/algorítmica sem novo APK.
 
 ## Fase 3 — Desenvolvimento contextual
-- [ ] Registro de componentes e subelementos, menu contextual, inspeção, edição reversível em tempo real.
-- [ ] Observações, marcações, histórico, exportação JSON e logs filtrados.
-- [ ] Autenticação limitada, preview de dados públicos, fila offline, criação de Issue, deduplicação, acompanhamento.
+- [ ] Registro de componentes e subelementos, menu contextual e inspeção implementados; edição reversível em tempo real pendente.
+- [ ] Observação, seleção, rascunho local e cópia JSON implementados; histórico múltiplo, marcações visuais e logs pendentes.
+- [ ] Autenticação por token granular em memória, revisão nativa e POST de Issue implementados; fila múltipla, deduplicação automática e acompanhamento pendentes.
 - [ ] Validar Issue real com feedback autorizado; estratégia de imagens e automação de agentes separadas.
 
 ## Fases 4–6 — Laboratório musical inicial

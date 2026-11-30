@@ -87,3 +87,11 @@ el("prev").onclick=()=>{start=Math.max(0,start-12);render()};el("next").onclick=
 el("clear").onclick=()=>{selection.clear();render()};el("example").onclick=()=>{start=48;selection=new Set([48,55,59,62,64]);render()};
 el("listen").onclick=()=>playChord("manual");
 render();
+
+// Read-only, allowlisted musical snapshot; no credentials or arbitrary page content.
+window.harmonyFeedbackContext=()=>({
+ midi:[...selection].sort((a,b)=>a-b), chord:el("chord").textContent,
+ tonic:HarmonyMap.keys[Number(el("tonic").value)], mode:el("mode").value,
+ structure:el("structure").value, expansion:el("expansion").value,
+ mapSound, pianoStart:start, selectedMap:activeMap?{label:activeMap.label,family:activeMap.family,degree:activeMap.degree}:null
+});
