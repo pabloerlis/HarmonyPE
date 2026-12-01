@@ -1,0 +1,136 @@
+{
+  "key": 0,
+  "bpm": 96,
+  "meter": [
+    4,
+    4
+  ],
+  "seq": [
+    {
+      "beats": 4,
+      "notes": [
+        48,
+        52,
+        55
+      ]
+    },
+    {
+      "beats": 4,
+      "notes": [
+        50,
+        53,
+        57
+      ]
+    },
+    {
+      "beats": 4,
+      "notes": [
+        55,
+        59,
+        62,
+        65
+      ]
+    },
+    {
+      "beats": 4,
+      "notes": [
+        48,
+        52,
+        55
+      ]
+    }
+  ],
+  "melody": [
+    {
+      "midi": 60,
+      "start": 0,
+      "duration": 480
+    },
+    {
+      "midi": 64,
+      "start": 480,
+      "duration": 480
+    },
+    {
+      "midi": 67,
+      "start": 960,
+      "duration": 480
+    },
+    {
+      "midi": 64,
+      "start": 1440,
+      "duration": 480
+    },
+    {
+      "midi": 62,
+      "start": 1920,
+      "duration": 480
+    },
+    {
+      "midi": 65,
+      "start": 2400,
+      "duration": 480
+    },
+    {
+      "midi": 69,
+      "start": 2880,
+      "duration": 480
+    },
+    {
+      "midi": 65,
+      "start": 3360,
+      "duration": 480
+    },
+    {
+      "midi": 67,
+      "start": 3840,
+      "duration": 480
+    },
+    {
+      "midi": 71,
+      "start": 4320,
+      "duration": 480
+    },
+    {
+      "midi": 74,
+      "start": 4800,
+      "duration": 480
+    },
+    {
+      "midi": 71,
+      "start": 5280,
+      "duration": 480
+    },
+    {
+      "midi": 72,
+      "start": 5760,
+      "duration": 480
+    },
+    {
+      "midi": 67,
+      "start": 6240,
+      "duration": 480
+    },
+    {
+      "midi": 64,
+      "start": 6720,
+      "duration": 480
+    },
+    {
+      "midi": 60,
+      "start": 7200,
+      "duration": 480
+    }
+  ],
+  "importantStarts": [
+    0,
+    1920,
+    3840,
+    5760
+  ],
+  "length": 4,
+  "constraints": {
+    "0": "C",
+    "3": "C"
+  }
+}

@@ -1,0 +1,418 @@
+{
+  "schema": 1,
+  "description": "Original upstream engines and training assets; no third-party code or weights are republished here.",
+  "engines": [
+    {
+      "id": "chameleon",
+      "repository": "maximoskp/chameleon",
+      "revision": "d4a189a3ea82bbfa9c6f7cc4000b1248f5b992c2",
+      "license": "not-declared",
+      "files": [
+        {
+          "path": "CM_auxiliary/CM_Misc_Aux_functions.py",
+          "size": 996,
+          "gitBlob": "5ee943731ae9db3be0ad413acac23a1a730ad3dd"
+        },
+        {
+          "path": "CM_auxiliary/CM_similarity_functions.py",
+          "size": 9097,
+          "gitBlob": "f06ebe5dbc5b2d0f035b6e313074841cbdedef1e"
+        },
+        {
+          "path": "CM_auxiliary/CM_TonalityGrouping_classes.py",
+          "size": 20805,
+          "gitBlob": "6abbc878498398133300411c89f97b3662116373"
+        },
+        {
+          "path": "CM_auxiliary/CM_user_output_functions.py",
+          "size": 1316,
+          "gitBlob": "12a239b22726eb4fda199b245997b4c4cb54902f"
+        },
+        {
+          "path": "CM_auxiliary/GCT_functions.py",
+          "size": 13345,
+          "gitBlob": "4c8c1c6f31e73bb11875cc225da6cde8a21b27f1"
+        },
+        {
+          "path": "CM_auxiliary/Grouping_functions.py",
+          "size": 10958,
+          "gitBlob": "022057230125a55e16a144777694781583e00803"
+        },
+        {
+          "path": "CM_blending/CM_BlendedIdiomCompiler.py",
+          "size": 14906,
+          "gitBlob": "f45ff8479ba3032ab393c58b2a02c674a55de6ef"
+        },
+        {
+          "path": "CM_blending/CM_BlendingSession.py",
+          "size": 13424,
+          "gitBlob": "63436503b1fb62629dfecd5d6264d04c35463137"
+        },
+        {
+          "path": "CM_blending/CM_ModeShiftingFunctions.py",
+          "size": 6036,
+          "gitBlob": "d36d3436d246e7538907e3a3d36301f16d6ca1ca"
+        },
+        {
+          "path": "CM_blending/CM_Transition_class.py",
+          "size": 10276,
+          "gitBlob": "247b2ba0cb9fb6bcc00161a479197585ef5feb83"
+        },
+        {
+          "path": "CM_blending/computeDIC.py",
+          "size": 959,
+          "gitBlob": "28c7aa854622d76890611c6b9bef4edda033e097"
+        },
+        {
+          "path": "CM_generate/CM_GN_cadence_functions.py",
+          "size": 21955,
+          "gitBlob": "5ab44d30bb3e2091b05f51223b30f39928d4a6b4"
+        },
+        {
+          "path": "CM_generate/CM_GN_cHMM_functions.py",
+          "size": 12685,
+          "gitBlob": "cd62fdd8a83fabc6aa40aa4107c81333df4a10a6"
+        },
+        {
+          "path": "CM_generate/CM_GN_harmonise_melody.py",
+          "size": 1948,
+          "gitBlob": "db186d8e0b3d476cae52eafffa05cace7014d367"
+        },
+        {
+          "path": "CM_generate/CM_GN_MelodyInput_class.py",
+          "size": 7484,
+          "gitBlob": "b653df811ca8b8516adb01f0ed84b16b48fa7a79"
+        },
+        {
+          "path": "CM_generate/CM_GN_voice_leading_functions.py",
+          "size": 16596,
+          "gitBlob": "595f37a91b599ee9e09fbafdf0156978892b2aed"
+        },
+        {
+          "path": "CM_logging/harmonisation_printer.py",
+          "size": 1877,
+          "gitBlob": "b6514993fa0933ac55873c5323e43169b5e4e901"
+        },
+        {
+          "path": "CM_train/CM_TR_TrainingIdiom_class.py",
+          "size": 17656,
+          "gitBlob": "082ec9b5ae180820c91184516af7b5a58561d22b"
+        },
+        {
+          "path": "CM_train/CM_TR_TrainingPiece_class.py",
+          "size": 6792,
+          "gitBlob": "54ec08247ac8338ab5f2e09f351105f4605ffe9e"
+        },
+        {
+          "path": "README.md",
+          "size": 258,
+          "gitBlob": "4394f1778167ded3f90a9774399e0b35c2a08772"
+        },
+        {
+          "path": "static/trained_idioms/BachChorales.pickle",
+          "size": 2469096,
+          "gitBlob": "3daadc494e5ad72af94d4a699832077ba2a73c76"
+        },
+        {
+          "path": "static/trained_idioms/beatles.pickle",
+          "size": 1195993,
+          "gitBlob": "b5706688e9b46ab3f0df9188c8443b811e986914"
+        },
+        {
+          "path": "static/trained_idioms/fauxbourdon.pickle",
+          "size": 250296,
+          "gitBlob": "5668a73c36d15a6103b64eaa131ec3a7d019bec6"
+        },
+        {
+          "path": "static/trained_idioms/GreekConstantinidis.pickle",
+          "size": 2021709,
+          "gitBlob": "f2efa6b1711f1eb83c38c5c3d8c9145f72f8bd63"
+        },
+        {
+          "path": "static/trained_idioms/Hindemith.pickle",
+          "size": 1415796,
+          "gitBlob": "836980311b044bb8dbb4dd9042ea5a23b7a5167f"
+        },
+        {
+          "path": "static/trained_idioms/Impressionistic.pickle",
+          "size": 127167,
+          "gitBlob": "0ce53d3b26d1c95fcaadf5d4f05d866f40cb10fd"
+        },
+        {
+          "path": "static/trained_idioms/Jazz.pickle",
+          "size": 3538381,
+          "gitBlob": "0d4417ccaf50a82b6ce622d28f5c3c0942d1b81c"
+        },
+        {
+          "path": "static/trained_idioms/modalChorales.pickle",
+          "size": 1067662,
+          "gitBlob": "1483d3bdb8b38b2c667f5dd2d604de1e7240d680"
+        },
+        {
+          "path": "static/trained_idioms/organum.pickle",
+          "size": 148329,
+          "gitBlob": "082c3a021f76b50b2aa80564769c94a5ff32d4c0"
+        },
+        {
+          "path": "static/trained_idioms/WholeTone.pickle",
+          "size": 187908,
+          "gitBlob": "d2ceb4756bede3cf47d9ba9a2d252547d238802c"
+        }
+      ]
+    },
+    {
+      "id": "jazzify",
+      "repository": "lucainiaoge/jazzify",
+      "revision": "7fa11b74bd6d69839bb93da047e0292edcfb36b8",
+      "license": "not-declared",
+      "files": [
+        {
+          "path": "config.py",
+          "size": 2426,
+          "gitBlob": "d3090b2bdc7034001861af879b3847793a77ced0"
+        },
+        {
+          "path": "data/__init__.py",
+          "size": 75,
+          "gitBlob": "e2092341d7801705ad94f83c5e4df3cbab3bec4b"
+        },
+        {
+          "path": "data/data_utils.py",
+          "size": 7857,
+          "gitBlob": "d209f730b937b16401129dffd9e81567a661bfbc"
+        },
+        {
+          "path": "data/nottingham.py",
+          "size": 5288,
+          "gitBlob": "1503099540d79af74916b8a104258859377f986e"
+        },
+        {
+          "path": "jazzify_nottingham.py",
+          "size": 1808,
+          "gitBlob": "51c39b3e46eaf69350c2fed21ef90909df910187"
+        },
+        {
+          "path": "jazzify.py",
+          "size": 43400,
+          "gitBlob": "1cfff577b50f9360eabbb774a99ec2f1cc2471dc"
+        },
+        {
+          "path": "music_struct.py",
+          "size": 566,
+          "gitBlob": "93ba8045c7442f2780809e35af95b891399837f1"
+        },
+        {
+          "path": "README.md",
+          "size": 3563,
+          "gitBlob": "cf0421922e2564dac868ec0b11c4bb2ad59ca38c"
+        },
+        {
+          "path": "requirements.txt",
+          "size": 179,
+          "gitBlob": "1a395d8259a0b7474efcda32cae863e5202c428b"
+        },
+        {
+          "path": "rules/__init__.py",
+          "size": 16,
+          "gitBlob": "b2a7141b6ecbf530c15dbf2b1ee1245c0259a899"
+        },
+        {
+          "path": "rules/chord_symbols.py",
+          "size": 15587,
+          "gitBlob": "3e1d8447a0e37cea850d6b7c25e0245d7552ac38"
+        },
+        {
+          "path": "rules/chord2scale.py",
+          "size": 10978,
+          "gitBlob": "0848f43ca673816e21561f3cbc45330ceba441dc"
+        },
+        {
+          "path": "rules/chord2symbol.py",
+          "size": 61444,
+          "gitBlob": "1e1af68ea48cbd7fecffde4547082a130a4f5e9d"
+        },
+        {
+          "path": "rules/extend_chords.py",
+          "size": 7731,
+          "gitBlob": "2ac67c5524e798e8be8613d922b57a7710116f06"
+        },
+        {
+          "path": "rules/find_key.py",
+          "size": 47915,
+          "gitBlob": "d631667c9de1832c247cbcc47fe02545f3e59cfb"
+        },
+        {
+          "path": "rules/intervals.py",
+          "size": 860,
+          "gitBlob": "37a95b1a7441e1ee9c30e27fab39ea16c55be15d"
+        },
+        {
+          "path": "rules/pitch_names.py",
+          "size": 1795,
+          "gitBlob": "ed2a464cff79474eff268b94b04272cd0c6a36e8"
+        },
+        {
+          "path": "rules/scales.py",
+          "size": 1901,
+          "gitBlob": "e08116983785b7b29eb57d47a5a9ac5ed5253fcf"
+        }
+      ]
+    },
+    {
+      "id": "continuator",
+      "repository": "fpachet/continuator",
+      "revision": "ec17dfd43f706938e97c28f3df592d1db4ebb4cc",
+      "license": "MIT",
+      "files": [
+        {
+          "path": "ctor/__init__.py",
+          "size": 22,
+          "gitBlob": "8c0d5d5bb20beaaae2d684e1726eac58c9fec0ad"
+        },
+        {
+          "path": "ctor/belief_propag.py",
+          "size": 446,
+          "gitBlob": "c5c887f93670954b389a4cf0876b640a53e4b7af"
+        },
+        {
+          "path": "ctor/constraints.py",
+          "size": 4386,
+          "gitBlob": "aa2c686d6c22edb704bf3e27fe98be9bbf7ac1c9"
+        },
+        {
+          "path": "ctor/continuator.py",
+          "size": 401,
+          "gitBlob": "d295a7f8cfe19ad920c5ef3cf108ee8d2710fe95"
+        },
+        {
+          "path": "ctor/midi/__init__.py",
+          "size": 233,
+          "gitBlob": "e953c7ed622af8600c1031c93fc6e67a5c0324af"
+        },
+        {
+          "path": "ctor/midi/base.py",
+          "size": 16345,
+          "gitBlob": "6b2c6bab7098f17828c695fa1793804d494fcaa4"
+        },
+        {
+          "path": "ctor/midi/realization_store.py",
+          "size": 3573,
+          "gitBlob": "99d2928a07c9249e9a459fa35ef32f6796db3efe"
+        },
+        {
+          "path": "ctor/sequence_model.py",
+          "size": 13404,
+          "gitBlob": "7a5ca0a6649f319366bfa167063844e3a591ccbe"
+        },
+        {
+          "path": "ctor/ui/__init__.py",
+          "size": 268,
+          "gitBlob": "4312d4e4eeafb01803f5d6b983fca5a0b3a08a37"
+        },
+        {
+          "path": "ctor/ui/gradio_app.py",
+          "size": 29243,
+          "gitBlob": "7bd089f32804d3fc5a122e346567798ef84026b6"
+        },
+        {
+          "path": "ctor/ui/midi_ports_poll.py",
+          "size": 213,
+          "gitBlob": "b3709ea8570b45a849ad8e00967fcda5fd364726"
+        },
+        {
+          "path": "ctor/ui/phrase_listener.py",
+          "size": 5919,
+          "gitBlob": "458c443aea8d339cc61789f90706f9d6ed73a0ee"
+        },
+        {
+          "path": "ctor/vo_regular_bp/__init__.py",
+          "size": 246,
+          "gitBlob": "88840d8cd1e4edff814f90dd8ea30fdf2fc91e35"
+        },
+        {
+          "path": "ctor/vo_regular_bp/continuator.py",
+          "size": 15688,
+          "gitBlob": "0a140a8f924dbaa26c76601710c5eceb5135a67e"
+        },
+        {
+          "path": "ctor/vo_regular_bp/realization_store.py",
+          "size": 2582,
+          "gitBlob": "1335c914be78e2cb93b9a125224395e92cc424b0"
+        },
+        {
+          "path": "data/chord_sequences.txt.gz",
+          "size": 1663871,
+          "gitBlob": "92cddc33ba815ed970c4f8094b3f93155a647c75"
+        },
+        {
+          "path": "examples/chordseq_continuator.py",
+          "size": 1520,
+          "gitBlob": "5c59cf3595650220805997e52a4b138a2c416878"
+        },
+        {
+          "path": "LICENSE",
+          "size": 1064,
+          "gitBlob": "e21bb1115fb52d0f403d2219f21d7708a2156ecb"
+        },
+        {
+          "path": "midi_stuff/__init__.py",
+          "size": 0,
+          "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "midi_stuff/mini_muse.py",
+          "size": 2050,
+          "gitBlob": "c8a7c08ed26a9e8e3ed9d60bd540fb3b5b3d9e6c"
+        },
+        {
+          "path": "pyproject.toml",
+          "size": 1168,
+          "gitBlob": "b1923f5ee5f0910d18347ecae1e7dca911734bb7"
+        },
+        {
+          "path": "README.md",
+          "size": 6319,
+          "gitBlob": "c8da9a7b3b0a52cee8069acac8b599d560ed36f9"
+        },
+        {
+          "path": "utils/__init__.py",
+          "size": 0,
+          "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        },
+        {
+          "path": "utils/profiler.py",
+          "size": 401,
+          "gitBlob": "40c3d307e3b77d81e92910730a31a51f36166495"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "flexchord",
+      "status": "original-source-not-located",
+      "url": "https://www.comp.nus.edu.sg/~leowwk/chord/"
+    },
+    {
+      "id": "choco",
+      "status": "dataset-not-engine",
+      "url": "https://github.com/smashub/choco"
+    },
+    {
+      "id": "tymoczko",
+      "status": "mathematical-theory-not-downloadable-trained-model"
+    },
+    {
+      "id": "lerdahl",
+      "status": "mathematical-theory-not-downloadable-trained-model"
+    },
+    {
+      "id": "tonnetz",
+      "status": "mathematical-representation"
+    },
+    {
+      "id": "viterbi",
+      "status": "algorithm-already-in-harmonype"
+    }
+  ]
+}

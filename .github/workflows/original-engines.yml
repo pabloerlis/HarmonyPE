@@ -1,0 +1,64 @@
+name: Validate original harmony engines
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'models/originals/**'
+      - '.github/workflows/original-engines.yml'
+permissions:
+  contents: read
+jobs:
+  legacy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install compatible legacy runtime
+        run: python -m pip install 'numpy==1.23.5' 'scipy==1.10.1' 'music21==7.3.3' 'matplotlib==3.7.5' 'pydantic==1.10.15' 'json5==0.9.25' 'python-slugify==8.0.4'
+      - name: Fetch original models and code
+        run: |
+          python models/originals/acquire.py jazzify
+          python models/originals/acquire.py chameleon
+      - name: Exercise original Jazzify
+        run: |
+          python models/originals/run_original.py jazzify models/originals/fixture.json models/originals/results/swing.json --style swing
+          python models/originals/run_original.py jazzify models/originals/fixture.json models/originals/results/bossa.json --style bossa
+      - name: Exercise original trained CHAMELEON
+        run: |
+          python models/originals/run_original.py chameleon models/originals/fixture.json models/originals/results/chameleon-jazz.json --idiom Jazz
+          python models/originals/run_original.py chameleon models/originals/fixture.json models/originals/results/chameleon-bach.json --idiom BachChorales
+      - name: Verify output contract
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path('models/originals')
+          original=json.loads((root/'fixture.json').read_text())
+          for p in (root/'results').glob('*.json'):
+              r=json.loads(p.read_text())
+              assert r['melody']==original['melody']
+              assert len(r['seq'])==len(original['seq'])
+              assert [c['beats'] for c in r['seq']]==[c['beats'] for c in original['seq']]
+              assert all(c['notes'] and all(0<=n<=127 for n in c['notes']) for c in r['seq'])
+              print(p.name,'OK')
+          PY
+  markov:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Acquire original Continuator
+        run: python models/originals/acquire.py continuator
+      - name: Install upstream dependencies
+        run: python -m pip install ./models/originals/.cache/continuator
+      - name: Exercise constrained Markov engine
+        run: python models/originals/run_original.py continuator models/originals/fixture.json models/originals/results/markov.json
