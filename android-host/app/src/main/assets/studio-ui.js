@@ -17,7 +17,7 @@
  for(const g of graphs)g.addEventListener("click",()=>{$("geometryView").value=g.dataset.studioGraph;$("geometryView").dispatchEvent(new Event("change"));sync();});
  $("geometryView").addEventListener("change",sync);
  $("studioImport").onclick=()=>{const d=$("studioImportBox").querySelector("details");d.open=true;$("studioImportBox").scrollIntoView({block:"nearest"});};
- $("studioExample").onclick=()=>$("progExample").click();
+ $("studioExample").onclick=()=>{const d=$("exampleLibrary");d.open=true;d.scrollIntoView({block:"nearest"});};
  $("studioAddChord").onclick=()=>show("chords");
  $("studioCommitAdd").onclick=()=>{$("progAdd").click();show("song");};
  $("studioCommitReplace").onclick=()=>{$("songReplaceChord").click();show("song");};
