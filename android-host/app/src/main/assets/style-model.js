@@ -1,0 +1,21 @@
+"use strict";
+(function(root){
+const mod=n=>(n%12+12)%12, keys=["6","11","13","m6","6/9","add9","maj13","m11","7sus4","9sus4","7b9","7#9","7#11"];
+const pc=c=>[...new Set(c.notes.map(mod))], quality=c=>c.quality??"?", type=c=>/^7|^9|^11|^13/.test(quality(c))?"D":/dim|♭5/.test(quality(c))?"o":/^m(?!aj)/.test(quality(c))?"m":"M";
+const delta=(a,b)=>Number.isInteger(a.root)&&Number.isInteger(b.root)?String(mod(b.root-a.root)):"?", degree=(c,k)=>Number.isInteger(c.root)&&k?mod(c.root-k.root)+":"+type(c):"?", cadence=(a,b)=>type(a)+">"+type(b)+":"+delta(a,b);
+const tables=["quality","motion","degrees","cadences"];
+function validate(p){return p&&p.schema===1&&typeof p.id==="string"&&Array.isArray(p.profiles)&&p.profiles.length<=40&&p.profiles.every(s=>s&&typeof s.name==="string"&&typeof s.id==="string"&&tables.every(k=>!s[k]||typeof s[k]==="object"&&!Array.isArray(s[k])&&Object.keys(s[k]).length<=400&&Object.values(s[k]).every(v=>Number.isFinite(v)&&v>=0&&v<=20)));}
+function packs(){return (Array.isArray(root.HarmonyModelPacks)?root.HarmonyModelPacks:[]).filter(validate);}
+function profiles(ps=packs()){return ps.flatMap(p=>p.profiles.map(s=>({...s,id:p.id+":"+s.id})));}
+function norm(t,k){if(!t||!Object.keys(t).length)return 0;return 1-(Object.prototype.hasOwnProperty.call(t,k)?t[k]:0)/Math.max(1,...Object.values(t));}
+function learn(seq,k){const ts=Object.fromEntries(tables.map(k=>[k,{}]));const add=(t,x)=>{if(x!=="?")t[x]=(t[x]||0)+1;};seq.forEach((c,i)=>{add(ts.quality,quality(c));add(ts.degrees,degree(c,k));if(i){add(ts.motion,delta(seq[i-1],c));add(ts.cadences,cadence(seq[i-1],c));}});for(const t of Object.values(ts)){let max=Math.max(1,...Object.values(t));for(const k of Object.keys(t))t[k]=20*t[k]/max;}return {id:"reference",name:"Referência pessoal",...ts};}
+function mix(entries){const r={};for(const k of tables){const active=entries.filter(e=>e.weight>0&&Object.keys(e.profile[k]||{}).length),sum=active.reduce((s,e)=>s+e.weight,0);if(sum)r[k]=Object.fromEntries([...new Set(active.flatMap(e=>Object.keys(e.profile[k])))].map(x=>[x,active.reduce((s,e)=>s+e.weight*(1-norm(e.profile[k],x)),0)/sum]));}return r;}
+function candidates(R){return Array.from({length:12},(_,r)=>keys.map(q=>R.chord(r,q))).flat();}
+function voice(a,b){const x=pc(a),y=pc(b);if(!x.length||!y.length)return 0;const near=(u,v)=>u.reduce((s,n)=>s+Math.min(...v.map(m=>Math.min(mod(n-m),mod(m-n)))),0)/u.length;return (near(x,y)+near(y,x))/12;}
+function tonnetz(a,b){if(delta(a,b)==="?")return 0;const d=Array(12).fill(Infinity),q=[0];d[0]=0;for(let i=0;i<q.length;i++)for(const t of [7,-7,4,-4,3,-3]){const v=mod(q[i]+t);if(!Number.isFinite(d[v])){d[v]=d[q[i]]+1;q.push(v);}}return d[Number(delta(a,b))]/3;}
+function tension(c,k){if(!k||!c.notes.length)return 0;const scale=(k.mode==="minor"?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]).map(n=>mod(n+k.root));return pc(c).filter(n=>!scale.includes(n)).length/pc(c).length;}
+function unary(c,sp,k,opt){if(!opt)return 0;const s=opt.profile;return (sp.end-sp.start)/480*opt.strength*((s?norm(s.quality,quality(c))+.5*norm(s.degrees,degree(c,k)):0)+(opt.tonal?.5*Math.abs(tension(c,k)-tension(sp.chord,k)):0));}
+function pair(a,b,opt){if(!opt||!a.notes.length||!b.notes.length)return 0;const s=opt.profile;return opt.strength*((s? .5*norm(s?.motion,delta(a,b))+.5*norm(s?.cadences,cadence(a,b)):0)+(opt.geometry?.4*voice(a,b)+.15*tonnetz(a,b):0));}
+function options(ids,reference,strength){const ps=packs(),has=new Set(ps.map(p=>p.id)),all=profiles(ps),selected=ids.map(id=>id==="reference"?(has.has("flex-reference")||has.has("corpus-local")||has.has("chameleon-stat")?reference:null):all.find(s=>s.id===id)).filter(Boolean);return {profile:selected.length?mix(selected.map(profile=>({profile,weight:1}))):null,strength:Math.max(0,Math.min(10,Number.isFinite(strength)?strength:3)),geometry:has.has("geometry"),tonal:has.has("tonal-tension"),extensions:has.has("jazz-rules")||has.has("chameleon-stat")||has.has("markov")||has.has("flex-reference")};}
+const api={validate,packs,profiles,learn,mix,candidates,voice,tonnetz,tension,unary,pair,options};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.HarmonyStyle=api;
+})(globalThis);

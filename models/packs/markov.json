@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "markov",
+  "name": "Transições - inspiração Markov Constraints",
+  "version": "0.1.0",
+  "origin": "Protótipo próprio; não é código original ou modelo treinado.",
+  "profiles": [
+    {
+      "id": "classical",
+      "name": "Tonal clássico",
+      "quality": {
+        "7": 16,
+        "": 20,
+        "m": 20,
+        "dim": 12,
+        "m7": 9,
+        "dim7": 12,
+        "m7♭5": 10
+      },
+      "motion": {
+        "0": 8,
+        "2": 10,
+        "3": 6,
+        "5": 20,
+        "7": 14,
+        "9": 6,
+        "10": 9
+      },
+      "degrees": {
+        "0:M": 20,
+        "2:m": 14,
+        "4:m": 10,
+        "5:M": 19,
+        "7:D": 20,
+        "9:m": 14,
+        "11:o": 9
+      },
+      "cadences": {
+        "m>D:5": 20,
+        "D>M:5": 20,
+        "M>D:2": 18
+      }
+    },
+    {
+      "id": "modal",
+      "name": "Jazz modal",
+      "quality": {
+        "m7": 20,
+        "m9": 20,
+        "m11": 19,
+        "maj7": 17,
+        "sus4": 18,
+        "9sus4": 18,
+        "maj9": 16
+      },
+      "motion": {
+        "0": 20,
+        "1": 7,
+        "2": 18,
+        "5": 12,
+        "7": 12,
+        "10": 18,
+        "11": 7
+      },
+      "degrees": {},
+      "cadences": {}
+    }
+  ]
+}

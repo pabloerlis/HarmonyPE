@@ -47,6 +47,10 @@ jobs:
           node android-host/tests/studio.test.js
           node --check android-host/app/src/main/assets/timeline-ui.js
           node android-host/tests/timeline.test.js
+      - name: Test optional models
+        run: |
+          node android-host/tests/style-integration.test.js
+          python3 models/verify.py
       - name: Package LAB
         run: python3 distribution/package-lab.py
       - name: Publish LAB

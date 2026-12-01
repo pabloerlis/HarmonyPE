@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "id": "jazz-rules",
+      "name": "Jazz/Bossa - inspiração Jazzify",
+      "version": "0.1.0",
+      "size": 1456,
+      "sha256": "cf852ff60a470961f3c7564d612bd494c2795c6870352013b321355ca021fad6"
+    },
+    {
+      "id": "chameleon-stat",
+      "name": "Mistura de estilos - inspiração CHAMELEON",
+      "version": "0.1.0",
+      "size": 3150,
+      "sha256": "989e125e83222820689578971ade58c5ad38273dcb78f4d043bce562746aef77"
+    },
+    {
+      "id": "flex-reference",
+      "name": "Transferência por referência - inspiração FlexChord",
+      "version": "0.1.0",
+      "size": 234,
+      "sha256": "9c8aba9b5400f86562754f4ccbe978925d0dc8f7941021ed1eba058834c6400d"
+    },
+    {
+      "id": "markov",
+      "name": "Transições - inspiração Markov Constraints",
+      "version": "0.1.0",
+      "size": 1249,
+      "sha256": "935b2ff168a8f8ce490da58fde916f87736877aae96f4654960e730fcc009649"
+    },
+    {
+      "id": "geometry",
+      "name": "Geometria - Tonnetz e condução",
+      "version": "0.1.0",
+      "size": 205,
+      "sha256": "5f5d8b698dd3fbf967e28e8a824913158762e47f5c61d7e8be8355cc7c236162"
+    },
+    {
+      "id": "tonal-tension",
+      "name": "Tensão tonal simplificada",
+      "version": "0.1.0",
+      "size": 204,
+      "sha256": "7c48af60cd247b0a8518a214ad2f37c83012547d3505fb4c47ffe5f6f131d756"
+    },
+    {
+      "id": "corpus-local",
+      "name": "Corpus pessoal - referência estatística",
+      "version": "0.1.0",
+      "size": 218,
+      "sha256": "4d6400ad2629a43bf3ea3041d7985d367ffc6a1311cd4955397b72128fb2788f"
+    }
+  ]
+}

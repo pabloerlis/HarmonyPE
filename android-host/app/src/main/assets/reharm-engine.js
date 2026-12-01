@@ -3,7 +3,7 @@
  const map=typeof module!=="undefined"&&module.exports?require("./harmonic-map.js"):root.HarmonyMap;
  const mod=n=>(n%12+12)%12;
  const names=["C","D♭","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
- const qualities={"":[0,4,7],m:[0,3,7],dim:[0,3,6],aug:[0,4,8],maj7:[0,4,7,11],m7:[0,3,7,10],"7":[0,4,7,10],"m7♭5":[0,3,6,10],dim7:[0,3,6,9],sus2:[0,2,7],sus4:[0,5,7],maj9:[0,4,7,11,14],"9":[0,4,7,10,14],m9:[0,3,7,10,14]};
+ const qualities={"":[0,4,7],m:[0,3,7],dim:[0,3,6],aug:[0,4,8],maj7:[0,4,7,11],m7:[0,3,7,10],"7":[0,4,7,10],"m7♭5":[0,3,6,10],dim7:[0,3,6,9],sus2:[0,2,7],sus4:[0,5,7],maj9:[0,4,7,11,14],"9":[0,4,7,10,14],m9:[0,3,7,10,14],"6":[0,4,7,9],"11":[0,4,7,10,14,17],"13":[0,4,7,10,14,21],"m6":[0,3,7,9],"6/9":[0,4,7,9,14],"add9":[0,4,7,14],"maj13":[0,4,7,11,14,21],"m11":[0,3,7,10,14,17],"7sus4":[0,5,7,10],"9sus4":[0,5,7,10,14],"7b9":[0,4,7,10,13],"7#9":[0,4,7,10,15],"7#11":[0,4,7,10,14,18]};
  const cleanNotes=ns=>[...new Set((Array.isArray(ns)?ns:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<=127))].sort((a,b)=>a-b);
  const pcs=ns=>[...new Set(cleanNotes(ns).map(mod))].sort((a,b)=>a-b);
  const same=(a,b)=>a.length===b.length&&a.every((n,i)=>n===b[i]);

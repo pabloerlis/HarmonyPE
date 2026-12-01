@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "jazz-rules",
+  "name": "Jazz/Bossa - inspiração Jazzify",
+  "version": "0.1.0",
+  "origin": "Protótipo próprio; não é código original ou modelo treinado.",
+  "profiles": [
+    {
+      "id": "jazz",
+      "name": "Jazz tradicional",
+      "quality": {
+        "7": 20,
+        "9": 15,
+        "13": 15,
+        "maj7": 18,
+        "m7": 20,
+        "maj9": 14,
+        "m9": 12,
+        "m7♭5": 15,
+        "dim7": 10,
+        "7b9": 10,
+        "7#9": 10,
+        "7#11": 10,
+        "": 3,
+        "m": 3
+      },
+      "motion": {
+        "0": 4,
+        "1": 6,
+        "2": 5,
+        "3": 4,
+        "5": 20,
+        "6": 7,
+        "7": 8,
+        "9": 4,
+        "10": 5,
+        "11": 15
+      },
+      "degrees": {},
+      "cadences": {
+        "m>D:5": 20,
+        "D>M:5": 20,
+        "D>M:11": 16,
+        "D>m:5": 16
+      }
+    },
+    {
+      "id": "bossa",
+      "name": "Bossa Nova",
+      "quality": {
+        "6": 18,
+        "9": 18,
+        "13": 14,
+        "6/9": 20,
+        "m7": 19,
+        "maj7": 19,
+        "maj9": 17,
+        "m9": 17,
+        "7b9": 12,
+        "dim7": 12,
+        "": 3
+      },
+      "motion": {
+        "0": 4,
+        "1": 6,
+        "2": 5,
+        "3": 4,
+        "5": 20,
+        "6": 7,
+        "7": 8,
+        "9": 4,
+        "10": 5,
+        "11": 15
+      },
+      "degrees": {},
+      "cadences": {
+        "m>D:5": 20,
+        "D>M:5": 20
+      }
+    }
+  ]
+}

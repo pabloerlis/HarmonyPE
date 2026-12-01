@@ -1,5 +1,5 @@
 {
-  "version": "0.3.5",
-  "minHost": 4,
-  "notes": "Editor temporal unificado: melodia em piano roll acima dos acordes, inserção por toque, edição contextual, extensão e edição independente sem deslocar a música."
+  "version": "0.3.6",
+  "minHost": 5,
+  "notes": "Modelos estilísticos opcionais externos ao APK."
 }
