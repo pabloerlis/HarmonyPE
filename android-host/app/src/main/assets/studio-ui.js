@@ -10,6 +10,7 @@
   $("studioSelected").textContent=c?(p.selected+1)+" · "+c.label:"Nenhum acorde";
   $("studioPrevChord").disabled=p.selected<=0;$("studioNextChord").disabled=p.selected>=p.current.length-1;
   $("studioCommitReplace").disabled=!c;
+  window.harmonyOptimizerScopeChanged?.();
   for(const g of graphs)g.setAttribute("aria-pressed",String(g.dataset.studioGraph===$("geometryView").value));
  }
  for(const t of tabs)t.addEventListener("click",()=>show(t.dataset.studioTab));
