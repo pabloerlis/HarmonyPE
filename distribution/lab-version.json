@@ -1,5 +1,5 @@
 {
-  "version": "0.3.3",
+  "version": "0.3.4",
   "minHost": 4,
-  "notes": "Trajetória tonal local Krumhansl–Kessler e otimização global por programação dinâmica com pesos, prévia, aplicação reversível e melodia preservada."
+  "notes": "Redesign mobile do estúdio: quatro áreas, transporte fixo, contexto do acorde, gráficos agrupados e ferramentas de laboratório em menu separado."
 }

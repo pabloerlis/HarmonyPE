@@ -63,3 +63,6 @@ A música real (sequência ordenada de duração arbitrária dentro dos recursos
 
 ### LAB 0.3.3
 - Trajetória tonal local e otimização de música inteira em grafo de candidatos com pesos, prévia e aplicação reversível. Próximos: custo dependente da harmonia de saída, voicings, subdivisões e cadências, MusicXML e piano roll.
+
+### LAB 0.3.4 — Redesign do estúdio
+- Quatro destinos: Música, Rearmonizar, Analisar, Acordes. Transporte fixo, atalhos por tarefa, controles avançados recolhidos, agrupamento dos gráficos, laboratório em menu separado. Mantidos IDs dos controles e funções musicais. Validação visual no Android pendente.

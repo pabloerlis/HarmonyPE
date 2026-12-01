@@ -23,6 +23,7 @@
   $("progLeft").disabled=!!melodyEvents.length||selected<=0;$("progRight").disabled=!!melodyEvents.length||selected<0||selected>=seq.length-1;$("progRemove").disabled=!!melodyEvents.length||!c;$("progBeats").disabled=!!melodyEvents.length||!c;
   $("songReplaceChord").disabled=!c;$("progUndo").disabled=!undo.length;$("progPlay").disabled=!seq.length;$("progOriginal").disabled=!original.length;$("progReference").disabled=!seq.length;
   $("progReferenceText").textContent=original.length?"Original: "+original.length+" acordes · "+S.beat(S.total(original))+" tempos":"Guarde uma referência antes de experimentar as substituições.";
+  window.harmonyStudioChanged?.();
   window.harmonyGeometryProgressionChanged?.();
   const out=$("progSuggestions");out.replaceChildren();
   if(!c){$("progFilterHint").textContent="Selecione um acorde da música.";return;}
