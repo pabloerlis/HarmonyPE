@@ -44,3 +44,6 @@ O Atlas passa a focar a música: acorde selecionado da sequência ou exploraçã
 
 ## LAB 0.3.2
 Mapa de compatibilidade melódica por trecho (índice contextual e cobertura direta, escala fixa 0–100), com inspeção dos eventos. Linha do tempo colore fragmentos de nota por papel local; uma nota sustentada pode mudar de classificação em uma fronteira harmônica. A comparação original/atual usa a mesma melodia, janelas de 16 segmentos e métrica heurística, não uma medida objetiva de qualidade musical.
+
+## LAB 0.3.3
+Trajetória tonal local no eixo de quintas, janela real de até 8 batidas por acorde, hipóteses maiores/menores e ambiguidade (correlação <0,4 ou margem <0,08). Seleção por trecho e comparação original/atual. Não constitui confirmação de modulação ou função tonal.

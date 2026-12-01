@@ -1,5 +1,5 @@
 {
-  "version": "0.3.2",
+  "version": "0.3.3",
   "minHost": 4,
-  "notes": "Análise melódica contextual com ornamentos prováveis, ranking por índice ponderado, prévia com melodia e gráfico de compatibilidade temporal."
+  "notes": "Trajetória tonal local Krumhansl–Kessler e otimização global por programação dinâmica com pesos, prévia, aplicação reversível e melodia preservada."
 }

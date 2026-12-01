@@ -31,3 +31,5 @@
 #geometryFocusRow[hidden],#geometryWindowRow[hidden]{display:none}#songMelody{box-sizing:border-box;width:100%;background:#172235;color:#e2e8f0;border:1px solid #64748b;border-radius:8px;font:inherit;padding:8px;resize:vertical}#songTitle{box-sizing:border-box;width:100%;background:#172235;color:#e2e8f0;border:1px solid #64748b;border-radius:8px;padding:10px;font:inherit}#progPage,#geometryWindowText{align-self:center;white-space:nowrap}
 
 .midi-open{display:flex;align-items:center;justify-content:center;background:#0f766e;color:#fff;text-decoration:none;border-radius:8px;min-height:44px;padding:8px;margin:8px 0}#midiOptions[hidden]{display:none}
+
+[data-component="song.optimizer"] input[type=range]{width:100%;accent-color:#2dd4bf;padding:0;border:0;background:transparent}[data-component="song.optimizer"] output{color:#5eead4}#optResult{overflow-wrap:anywhere}

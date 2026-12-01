@@ -60,3 +60,6 @@ A música real (sequência ordenada de duração arbitrária dentro dos recursos
 
 ### LAB 0.3.2
 - Análise contextual de ornamentos e ranking de candidatos, prévia com melodia, gráfico de compatibilidade e timeline por papel. Testes adicionados; validação Android pendente. Próximo: métrica com compassos, tonalidade local, editor piano roll, MusicXML e busca global.
+
+### LAB 0.3.3
+- Trajetória tonal local e otimização de música inteira em grafo de candidatos com pesos, prévia e aplicação reversível. Próximos: custo dependente da harmonia de saída, voicings, subdivisões e cadências, MusicXML e piano roll.

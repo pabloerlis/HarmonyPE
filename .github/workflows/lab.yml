@@ -41,6 +41,8 @@ jobs:
           node android-host/tests/song.test.js
           node --check android-host/app/src/main/assets/midi-ui.js
           node android-host/tests/midi.test.js
+          node --check android-host/app/src/main/assets/optimizer-ui.js
+          node android-host/tests/optimizer.test.js
       - name: Package LAB
         run: python3 distribution/package-lab.py
       - name: Publish LAB
