@@ -12,3 +12,22 @@ const nc=seq.map(c=>({...c,notes:[],root:null,quality:null,label:"N.C."})),harm=
 assert.throws(()=>finish(O.optimize(seq,[])),/melodia/);
 const repeated=Array.from({length:32},()=>({...seq[0]})),e=S.parse("0 1 E4",S.total(repeated));assert.equal(finish(O.optimize(repeated,e)).seq.length,32);
 console.log("Optimizer: transposed key profiles, ambiguity, exact bounded DP versus brute force, duration, no mutation, N.C. and long sequence passed.");
+
+const Style=require("../app/src/main/assets/style-model.js");
+const L=require("../app/src/main/assets/example-songs.js");
+const song=L.load("birthday"),input=JSON.stringify(song);
+for(const range of [[0,0],[1,1],[1,3],[song.seq.length-1,song.seq.length-1],[0,song.seq.length-1]]){
+ const result=finish(O.optimize(song.seq,song.melody,{range,style:Style.options([],null,8,"jazz","dramatic")}));
+ assert.deepEqual(result.range,range);
+ assert.equal(S.total(result.seq),S.total(song.seq));
+ assert.equal(result.seq.length,song.seq.length);
+ for(let i=0;i<song.seq.length;i++){assert.equal(result.seq[i].beats,song.seq[i].beats);if(i<range[0]||i>range[1])assert.deepEqual(result.seq[i],song.seq[i]);}
+ assert(result.cost<=result.baseline+1e-8);
+ assert.equal(JSON.stringify(song),input);
+}
+assert.throws(()=>finish(O.optimize(song.seq,song.melody,{range:[3,1]})),/Seleção/);
+const jazz=Style.options([],null,8,"jazz","dramatic"),classic=Style.options([],null,8,"classical","calm"),span={start:0,end:480,chord:R.chord(0,"")},key={root:0,mode:"major"};
+assert(jazz.extensions);assert(jazz.profile.quality["maj9"]>classic.profile.quality["maj9"]||!("maj9" in classic.profile.quality));
+assert(Style.unary(R.chord(0,""),span,key,classic)<Style.unary(R.chord(0,"maj9"),span,key,classic));
+assert(Style.themeCost(R.chord(0,""),key,Style.themes.calm)<Style.themeCost(R.chord(6,"7"),key,Style.themes.calm));
+console.log("Scoped aesthetics: single chord, interval, full song, locked neighbors, melody and duration preservation passed.");
