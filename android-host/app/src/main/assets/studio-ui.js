@@ -4,7 +4,7 @@
  let current="song",scrolls={},messageTimer=null;
  function show(id){if(!tabs.some(t=>t.dataset.studioTab===id))return;scrolls[current]=window.scrollY;current=id;
   for(const p of panels)p.hidden=p.dataset.studioPanel!==id;for(const t of tabs)t.setAttribute("aria-current",t.dataset.studioTab===id?"page":"false");
-  $("studioMenu").open=false;window.scrollTo(0,scrolls[id]||0);sync();if(id==="analysis")window.harmonyGeometryProgressionChanged?.();}
+  $("studioMenu").open=false;window.scrollTo(0,scrolls[id]||0);sync();if(id==="analysis")window.harmonyGeometryProgressionChanged?.();if(id==="song")window.harmonyTimelineChanged?.();}
  function sync(){const p=window.harmonyGeometryProgressions?.()||{current:[],selected:-1},c=p.current[p.selected],title=$("songTitle").value.trim();
   $("studioNow").textContent=title|| (p.current.length?"Música sem título":"Nenhuma música");
   $("studioSelected").textContent=c?(p.selected+1)+" · "+c.label:"Nenhum acorde";

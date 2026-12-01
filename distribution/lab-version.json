@@ -1,5 +1,5 @@
 {
-  "version": "0.3.4",
+  "version": "0.3.5",
   "minHost": 4,
-  "notes": "Redesign mobile do estúdio: quatro áreas, transporte fixo, contexto do acorde, gráficos agrupados e ferramentas de laboratório em menu separado."
+  "notes": "Editor temporal unificado: melodia em piano roll acima dos acordes, inserção por toque, edição contextual, extensão e edição independente sem deslocar a música."
 }

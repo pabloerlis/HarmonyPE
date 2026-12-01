@@ -66,3 +66,6 @@ A música real (sequência ordenada de duração arbitrária dentro dos recursos
 
 ### LAB 0.3.4 — Redesign do estúdio
 - Quatro destinos: Música, Rearmonizar, Analisar, Acordes. Transporte fixo, atalhos por tarefa, controles avançados recolhidos, agrupamento dos gráficos, laboratório em menu separado. Mantidos IDs dos controles e funções musicais. Validação visual no Android pendente.
+
+### LAB 0.3.5
+- Editor unificado com faixa de melodia e harmonia alinhadas, inserção por toque, edição contextual, extensão e lacunas sem deslocamento temporal. Próximas melhorias: arrastar/redimensionar, zoom por gesto, compassos e edição multifaixa.

@@ -1,0 +1,16 @@
+"use strict";
+const assert=require("node:assert/strict"),R=require("../app/src/main/assets/reharm-engine.js"),S=require("../app/src/main/assets/song-model.js"),T=require("../app/src/main/assets/timeline-model.js");
+const c={...R.chord(0,""),beats:4},g={...R.chord(7,"7"),beats:4};
+let result=T.writeChord([c,g],480,960,R.chord(2,"m7"));
+assert.deepEqual(result.seq.map(c=>[c.label,c.beats]),[["C",1],["Dm7",2],["C",1],["G7",4]]);
+assert.equal(result.selected,1);assert.equal(S.total(result.seq),3840);
+result=T.writeChord(result.seq,1440,960,T.nc());assert.equal(S.total(result.seq),3840);assert.equal(result.seq[result.selected].label,"N.C.");
+let note=T.writeNote([],[],null,{start:240,duration:720,midi:64});assert.equal(S.total(note.seq),960);assert.equal(note.seq[0].label,"N.C.");assert.deepEqual(note.melody,[{start:240,duration:720,midi:64}]);
+const old=note.melody[0];note=T.writeNote(note.seq,note.melody,old,{start:480,duration:960,midi:67});assert.equal(S.total(note.seq),1440);
+assert.throws(()=>T.writeNote(note.seq,note.melody,null,{start:960,duration:480,midi:65}),/sobrepostas/);
+result=T.writeChord(note.seq,0,480,c);assert.equal(S.total(result.seq),1440);assert.equal(result.seq[0].label,"C");
+const removed=T.writeNote(result.seq,note.melody,note.melody[0],null);assert.equal(removed.melody.length,0);assert.equal(S.total(removed.seq),1440);
+assert.equal(T.quantize(479,240),240);assert.equal(T.eventWindow([{start:0,duration:960,midi:60}],480,960).length,1);
+assert.equal(S.total(T.extend([],480*25)),480*25);
+assert.throws(()=>T.writeChord([],0,0,c));
+console.log("Timeline: exact interval overwrite, splitting, gaps, independent melody edits, overlap rejection and extension passed.");

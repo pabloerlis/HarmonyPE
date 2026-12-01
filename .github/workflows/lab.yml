@@ -45,6 +45,8 @@ jobs:
           node android-host/tests/optimizer.test.js
           node --check android-host/app/src/main/assets/studio-ui.js
           node android-host/tests/studio.test.js
+          node --check android-host/app/src/main/assets/timeline-ui.js
+          node android-host/tests/timeline.test.js
       - name: Package LAB
         run: python3 distribution/package-lab.py
       - name: Publish LAB
