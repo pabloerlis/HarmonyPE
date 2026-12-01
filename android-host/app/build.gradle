@@ -1,17 +1,45 @@
-plugins { id 'com.android.application' }
+plugins { id 'com.android.application'; id 'com.chaquo.python' }
 
 android {
     namespace 'com.harmonype.lab'
     compileSdk 35
     defaultConfig {
         applicationId 'com.harmonype.lab'
-        minSdk 23
+        minSdk 24
         targetSdk 35
-        versionCode 8
-        versionName '0.6.0'
+        versionCode 9
+        versionName '0.7.0-experimental'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+ // Copy only HarmonyPE's adapters and catalog; never package the original cache.
+ def originalAdapterDir = layout.buildDirectory.dir("original-adapters").get().asFile
+ sync {
+     from("../../models/originals") {
+         include "acquire.py", "run_original.py", "catalog.json", "fixture.json"
+     }
+     into originalAdapterDir
+ }
+ chaquopy {
+     defaultConfig {
+         version = "3.10"
+         buildPython("python3.10")
+         pip {
+             install("numpy==1.23.3")
+             install("scipy==1.8.1")
+             install("matplotlib==3.6.0")
+             install("music21==7.3.3")
+             install("pydantic==1.10.15")
+             install("json5==0.9.25")
+             install("python-slugify==8.0.4")
+         }
+     }
+     sourceSets {
+         getByName("main") { srcDir(originalAdapterDir) }
+     }
+ }
