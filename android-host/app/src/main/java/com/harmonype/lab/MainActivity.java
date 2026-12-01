@@ -15,6 +15,7 @@ public final class MainActivity extends Activity {
     private static final int BG=Color.rgb(17,24,39);
     private LabStore store;
     private ModelStore models;
+    private OriginalEngineStore originals;
     private WebView web;
     private TextView status;
     private Button update,menu;
@@ -25,7 +26,7 @@ public final class MainActivity extends Activity {
     private static final int MIDI_REQUEST=514, MIDI_MAX=4*1024*1024;
     private String feedbackToken;
     @Override public void onCreate(Bundle state){
-        super.onCreate(state);store=new LabStore(this);store.cleanup();models=new ModelStore(this);
+        super.onCreate(state);store=new LabStore(this);store.cleanup();models=new ModelStore(this);originals=new OriginalEngineStore(this);
         getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);
         if(Build.VERSION.SDK_INT>=23){root.setOnApplyWindowInsetsListener((v,in)->{v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in.consumeSystemWindowInsets();});}
@@ -76,14 +77,14 @@ public final class MainActivity extends Activity {
             return new WebResourceResponse(mime,ext.equals("png")||ext.equals("webp")||ext.equals("woff2")?null:"UTF-8",200,"OK",headers,stream);
         }catch(Exception e){return denied();}
     }
-    private void load(String id){serving=id;web.stopLoading();web.loadUrl(ORIGIN+"index.html");status.setText("HOST 0.6.0 · "+store.info(id));}
+    private void load(String id){serving=id;web.stopLoading();web.loadUrl(ORIGIN+"index.html");status.setText("HOST 0.7.0-exp · "+store.info(id));}
     private void setBusy(boolean value,String text){busy=value;update.setEnabled(!value);menu.setEnabled(!value);status.setText(text);}
     private void post(Runnable action){runOnUiThread(()->{if(!closed)action.run();});}
-    private void fail(Exception e){setBusy(false,"HOST 0.6.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Atualização não aplicada").setMessage(e.getMessage()==null?"Falha de rede ou pacote inválido.":e.getMessage()).setPositiveButton("OK",null).show();}
+    private void fail(Exception e){setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Atualização não aplicada").setMessage(e.getMessage()==null?"Falha de rede ou pacote inválido.":e.getMessage()).setPositiveButton("OK",null).show();}
     private void check(){
         if(busy)return;setBusy(true,"Consultando GitHub…");
         executor.execute(()->{try{LabStore.Release r=store.latest();post(()->{
-            setBusy(false,"HOST 0.6.0 · "+store.info(serving));
+            setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));
             if(r==null){new AlertDialog.Builder(this).setMessage("Nenhum pacote LAB compatível publicado.").setPositiveButton("OK",null).show();return;}
             if(LabStore.compare(r.version,store.version(store.active()))<0||r.id().equals(store.active())){new AlertDialog.Builder(this).setMessage("O laboratório já está atualizado.").setPositiveButton("OK",null).show();return;}
             new AlertDialog.Builder(this).setTitle("LAB "+r.version).setMessage("Revisão "+r.commit.substring(0,8)+"\n"+r.notes+"\n\nBaixar e ativar pacote do repositório HarmonyPE?").setNegativeButton("Cancelar",null).setPositiveButton("Atualizar",(d,w)->install(r)).show();
@@ -132,13 +133,13 @@ public final class MainActivity extends Activity {
                 while((n=in.read(buffer))!=-1){if(n==0)continue;if(out.size()+n>MIDI_MAX)throw new IOException("Limite: 4 MiB por MIDI.");out.write(buffer,0,n);}bytes=out.toByteArray();}
             if(bytes.length<14||bytes[0]!=77||bytes[1]!=84||bytes[2]!=104||bytes[3]!=100)throw new IOException("O arquivo não possui cabeçalho Standard MIDI.");
             final String encoded=android.util.Base64.encodeToString(bytes,android.util.Base64.NO_WRAP),fileName=name.length()>200?name.substring(0,200):name;
-            post(()->{if(web!=target||!revision.equals(serving)){setBusy(false,"HOST 0.6.0 · "+store.info(serving));return;}
-                web.evaluateJavascript("typeof window.harmonyMidiBegin==='function'?(window.harmonyMidiBegin("+org.json.JSONObject.quote(fileName)+"),true):false",ok->{if(!"true".equals(ok)){setBusy(false,"HOST 0.6.0 · "+store.info(serving));return;}sendMidiChunk(target,revision,encoded,0);});});
-        }catch(Exception e){post(()->{setBusy(false,"HOST 0.6.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("MIDI não importado").setMessage(e instanceof IOException?e.getMessage():"Falha de leitura local.").setPositiveButton("OK",null).show();});}});
+            post(()->{if(web!=target||!revision.equals(serving)){setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));return;}
+                web.evaluateJavascript("typeof window.harmonyMidiBegin==='function'?(window.harmonyMidiBegin("+org.json.JSONObject.quote(fileName)+"),true):false",ok->{if(!"true".equals(ok)){setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));return;}sendMidiChunk(target,revision,encoded,0);});});
+        }catch(Exception e){post(()->{setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));new AlertDialog.Builder(this).setTitle("MIDI não importado").setMessage(e instanceof IOException?e.getMessage():"Falha de leitura local.").setPositiveButton("OK",null).show();});}});
     }
     private void sendMidiChunk(WebView target,String revision,String encoded,int offset){
-        if(closed)return;if(web!=target||!revision.equals(serving)){setBusy(false,"HOST 0.6.0 · "+store.info(serving));return;}
-        if(offset>=encoded.length()){target.evaluateJavascript("window.harmonyMidiEnd&&window.harmonyMidiEnd()",null);setBusy(false,"HOST 0.6.0 · "+store.info(serving));return;}
+        if(closed)return;if(web!=target||!revision.equals(serving)){setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));return;}
+        if(offset>=encoded.length()){target.evaluateJavascript("window.harmonyMidiEnd&&window.harmonyMidiEnd()",null);setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));return;}
         int end=Math.min(encoded.length(),offset+24000);
         target.evaluateJavascript("typeof window.harmonyMidiChunk==='function'?(window.harmonyMidiChunk("+org.json.JSONObject.quote(encoded.substring(offset,end))+"),true):false",ok->{if("true".equals(ok))sendMidiChunk(target,revision,encoded,end);else setBusy(false,"Importação interrompida");});
     }
@@ -155,7 +156,7 @@ public final class MainActivity extends Activity {
             int realNumber=result.getInt("number");
             boolean recorded=rememberReceipt(id,realNumber);
             post(()->{
-                setBusy(false,"HOST 0.6.0 · "+store.info(serving));
+                setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));
                 web.evaluateJavascript("window.harmonyFeedbackTracked&&window.harmonyFeedbackTracked("+org.json.JSONObject.quote(id)+","+result.toString()+")",null);
                 String state="open".equals(result.optString("state"))?"Aberta":"Encerrada";
                 String reason=result.optString("reason");
@@ -166,7 +167,7 @@ public final class MainActivity extends Activity {
                     .setMessage(state+"\nVersão indicada: "+(version.isEmpty()?"não registrada":version)+"\nMarco: "+(milestone.isEmpty()?"não definido":milestone)+(recorded?"":"\nNão foi possível gravar recibo nativo.")+"\nO encerramento da Issue não confirma o teste no aparelho.")
                     .setPositiveButton("OK",null).setNeutralButton("Abrir Issue",(d,k)->openIssue(realNumber)).show();
             });
-        }catch(Exception e){post(()->{setBusy(false,"HOST 0.6.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Consulta não concluída").setMessage(e instanceof IOException?e.getMessage():"Falha de comunicação. O estado local foi mantido.").setPositiveButton("OK",null).show();});}});
+        }catch(Exception e){post(()->{setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Consulta não concluída").setMessage(e instanceof IOException?e.getMessage():"Falha de comunicação. O estado local foi mantido.").setPositiveButton("OK",null).show();});}});
     }
     private void reviewFeedback(){
         if(busy||feedbackDialog)return;
@@ -182,7 +183,7 @@ public final class MainActivity extends Activity {
                 String category=draft.getString("category");
                 if(!Arrays.asList("Melhoria","Bug","Aparência","Comportamento","Posição e dimensões","Harmonia e áudio").contains(category))throw new IOException("Categoria inválida.");
                 String note=draft.getString("note").trim();if(note.isEmpty()||note.length()>3000)throw new IOException("Observação inválida.");
-                draft.put("host","0.6.0").put("lab",store.info(serving));
+                draft.put("host","0.7.0-experimental").put("lab",store.info(serving));
                 String title="["+category+"] "+target.getString("id");
                 // All text sent is displayed in the native review. No token is ever passed to LAB.
                 String json=draft.toString(2),body=note+"\n\nContexto HarmonyPE:\n\n````json\n"+json.replace("`","\\u0060")+"\n````\n\nID: "+draft.getString("id");
@@ -216,10 +217,10 @@ public final class MainActivity extends Activity {
                 executor.execute(()->{try{
                     int number=FeedbackClient.send(token,title,body);
                     boolean recorded=rememberReceipt(id,number);
-                    post(()->{setBusy(false,"HOST 0.6.0 · "+store.info(serving));notifySent(id,number);
+                    post(()->{setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));notifySent(id,number);
                         new AlertDialog.Builder(this).setTitle("Issue #"+number+" publicada").setMessage(recorded?"Feedback registrado no GitHub.":"Issue criada, mas o recibo nativo não pôde ser salvo. Anote o número.").setPositiveButton("OK",null).setNeutralButton("Abrir Issue",(di,k)->{try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/pabloerlis/HarmonyPE/issues/"+number)));}catch(Exception ignored){}}).show();
                     });
-                }catch(Exception e){post(()->{feedbackToken=null;setBusy(false,"HOST 0.6.0 · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Envio não confirmado").setMessage("O rascunho foi preservado. Confira as Issues antes de reenviar para evitar duplicidade.\n\n"+(e instanceof IOException?e.getMessage():"Falha de comunicação.")).setPositiveButton("OK",null).show();});}});
+                }catch(Exception e){post(()->{feedbackToken=null;setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));new AlertDialog.Builder(this).setTitle("Envio não confirmado").setMessage("O rascunho foi preservado. Confira as Issues antes de reenviar para evitar duplicidade.\n\n"+(e instanceof IOException?e.getMessage():"Falha de comunicação.")).setPositiveButton("OK",null).show();});}});
             }).show();
     }
     private void modelOptions(){
@@ -229,7 +230,7 @@ public final class MainActivity extends Activity {
     }
     private void fetchModels(){
       if(busy)return;setBusy(true,"Consultando catálogo…");executor.execute(()->{try{org.json.JSONArray rows=models.catalog();post(()->{
-       setBusy(false,"HOST 0.6.0 · "+store.info(serving));String[] labels=new String[rows.length()];boolean[] sel=new boolean[rows.length()];
+       setBusy(false,"HOST 0.7.0-exp · "+store.info(serving));String[] labels=new String[rows.length()];boolean[] sel=new boolean[rows.length()];
        for(int i=0;i<rows.length();i++){org.json.JSONObject r=rows.optJSONObject(i);boolean installed=models.installed(r.optString("id"));labels[i]=r.optString("name")+" · "+r.optInt("size")+" B"+(installed?" · instalado":"");sel[i]=!installed;}
        new AlertDialog.Builder(this).setTitle("Escolher modelos").setMultiChoiceItems(labels,sel,(d,n,c)->sel[n]=c).setNegativeButton("Cancelar",null).setPositiveButton("Baixar",(d,n)->installModels(rows,sel)).show();
       });}catch(Exception e){post(()->fail(e));}});
@@ -237,10 +238,61 @@ public final class MainActivity extends Activity {
     private void installModels(org.json.JSONArray rows,boolean[] sel){
       if(busy)return;setBusy(true,"Baixando modelos…");executor.execute(()->{try{for(int i=0;i<sel.length;i++)if(sel[i])models.install(rows.getJSONObject(i));post(()->{setBusy(false,"Modelos instalados");load(serving);});}catch(Exception e){post(()->{load(serving);fail(e);});}});
     }
+    private static final String[] IDIOMS={"BachChorales","beatles","fauxbourdon","GreekConstantinidis","Hindemith","Impressionistic","Jazz","modalChorales","organum","WholeTone"};
+    private void originalOptions(){
+        if(busy)return;
+        new AlertDialog.Builder(this).setTitle("Motores originais · experimental")
+            .setItems(new String[]{"Instalar Jazzify original","Instalar CHAMELEON original","Executar Jazzify","Executar CHAMELEON"},(d,n)->{
+                if(n<2){String engine=n==0?"jazzify":"chameleon";
+                    new AlertDialog.Builder(this).setTitle("Baixar código original")
+                    .setMessage("Os arquivos serão baixados dos autores na revisão fixa, verificados e armazenados localmente. Código Python e pickle são executáveis. Use apenas para estudo; o motor experimental não é isolado do processo do app.")
+                    .setNegativeButton("Cancelar",null).setPositiveButton("Baixar",(di,k)->installOriginal(engine)).show();
+                }else{
+                    String engine=n==2?"jazzify":"chameleon";
+                    String[] styles=n==2?new String[]{"swing","bossa"}:IDIOMS;
+                    new AlertDialog.Builder(this).setTitle("Escolher estilo original").setItems(styles,(di,k)->originalInput(engine,styles[k])).show();
+                }
+            }).show();
+    }
+    private void installOriginal(String engine){
+        if(busy)return;setBusy(true,"Baixando e verificando "+engine+"…");
+        executor.execute(()->{try{
+            String rev=originals.install(engine);
+            post(()->{setBusy(false,"Motor instalado · "+engine);new AlertDialog.Builder(this).setMessage("Arquivos verificados na revisão "+rev+". A execução ainda precisa ser testada.").setPositiveButton("OK",null).show();});
+        }catch(Exception e){post(()->originalError(e));}});
+    }
+    private void originalInput(String engine,String style){
+        new AlertDialog.Builder(this).setTitle("Entrada do motor")
+            .setItems(new String[]{"Música atual · 4/4","Diagnóstico com sequência de teste"},(d,n)->{
+                if(n==1){executeOriginal(engine,style,"");return;}
+                if(busy)return;
+                web.evaluateJavascript("(function(){try{const p=window.harmonyGeometryProgressions(),seq=p.current,melody=p.melody,ss=HarmonySong.spans(seq);if(!seq.length||!melody.length)return null;const k=HarmonyOptimizer.detect(HarmonyOptimizer.histogram(ss,melody,0,ss[ss.length-1].end));if(!k)return null;return JSON.stringify({seq:seq.map(c=>({beats:c.beats,notes:c.notes})),melody:melody.map(n=>({midi:n.midi,start:n.start,duration:n.duration})),key:k.root,bpm:window.harmonyProgressionContext().bpm,meter:[4,4],importantStarts:ss.map(s=>s.start)});}catch(e){return null}})()",raw->{
+                    try{Object value=new org.json.JSONTokener(raw==null?"null":raw).nextValue();if(!(value instanceof String)||((String)value).length()>2000000)throw new IOException("Carregue uma música com melodia e tonalidade detectável.");executeOriginal(engine,style,(String)value);}
+                    catch(Exception e){originalError(e);}
+                });
+            }).show();
+    }
+    private void executeOriginal(String engine,String style,String song){
+        if(busy)return;setBusy(true,"Executando "+engine+" original localmente…");
+        executor.execute(()->{try{
+            org.json.JSONObject r=originals.run(engine,style,song);
+            org.json.JSONArray seq=r.getJSONArray("seq");
+            StringBuilder b=new StringBuilder();
+            b.append("Revisão: ").append(r.getString("revision")).append("\n").append(r.getString("scope")).append("\n").append("Tempo: ").append(r.getLong("elapsedMs")).append(" ms · ").append(seq.length()).append(" segmentos\n\n");
+            for(int i=0;i<seq.length();i++){org.json.JSONObject c=seq.getJSONObject(i);b.append(i+1).append(". ").append(c.getJSONArray("notes")).append(" · ").append(c.getDouble("beats")).append(" tempos\n");}
+            post(()->{setBusy(false,"Motor executado · "+engine);new AlertDialog.Builder(this).setTitle(engine+" · "+style).setMessage(b.toString()).setPositiveButton("OK",null).show();});
+        }catch(Exception e){post(()->originalError(e));}});
+    }
+    private void originalError(Exception e){
+        setBusy(false,"Motor original · falha");
+        String msg=e.getMessage();if(msg==null)msg=e.getClass().getSimpleName();
+        if(msg.length()>4000)msg=msg.substring(0,4000);
+        new AlertDialog.Builder(this).setTitle("Execução não concluída").setMessage(msg+"\nA música não foi alterada.").setPositiveButton("OK",null).show();
+    }
     private void options(){
-        String[] labels={"Recarregar laboratório","Restaurar versão anterior · "+store.version(store.previous()),"Modo seguro · LAB embarcado","Ativar LAB embarcado","Esquecer token do GitHub","Modelos"};
+        String[] labels={"Recarregar laboratório","Restaurar versão anterior · "+store.version(store.previous()),"Modo seguro · LAB embarcado","Ativar LAB embarcado","Esquecer token do GitHub","Modelos","Motores originais (experimental)"};
         new AlertDialog.Builder(this).setTitle("HarmonyPE · Laboratório").setItems(labels,(d,n)->{
-            try{if(n==0)load(store.active());else if(n==1){store.rollback();load(store.active());}else if(n==2){load(LabStore.EMBEDDED);status.setText("Modo seguro · "+store.info(LabStore.EMBEDDED));}else if(n==3){store.activate(LabStore.EMBEDDED);load(store.active());}else if(n==5){modelOptions();}else{feedbackToken=null;Toast.makeText(this,"Token removido da sessão",Toast.LENGTH_SHORT).show();}}catch(Exception e){fail(e);}
+            try{if(n==0)load(store.active());else if(n==1){store.rollback();load(store.active());}else if(n==2){load(LabStore.EMBEDDED);status.setText("Modo seguro · "+store.info(LabStore.EMBEDDED));}else if(n==3){store.activate(LabStore.EMBEDDED);load(store.active());}else if(n==5){modelOptions();}else if(n==6){originalOptions();}else{feedbackToken=null;Toast.makeText(this,"Token removido da sessão",Toast.LENGTH_SHORT).show();}}catch(Exception e){fail(e);}
         }).show();
     }
     @Override protected void onPause(){super.onPause();if(web!=null)web.onPause();}
