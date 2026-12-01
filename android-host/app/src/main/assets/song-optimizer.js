@@ -48,16 +48,17 @@
  function* optimize(seq,events,options={}){
   if(!seq.length||!events.length)throw Error("Carregue uma música com melodia antes de otimizar.");
   const w=weights(options.weights),ss=S.spans(seq),style=options.style||null,limit=style?.strength>0?24:12,pools=[],backs=[];
+  const range=options.range||[0,ss.length-1];if(!Array.isArray(range)||range.length!==2||!range.every(Number.isInteger)||range[0]<0||range[1]<range[0]||range[1]>=ss.length)throw Error("Seleção de acordes inválida.");
   const edge=(a,b)=>pair(a,b,w)+Style.pair(a,b,style);let prev=[],baseline=0,originalPrev=null;
   for(let i=0;i<ss.length;i++){
-   const sp=ss[i],k=localKey(ss,events,sp),row=pool(sp,events,ss,k,w,limit,style),cost=[],back=[];
+   const sp=ss[i],k=localKey(ss,events,sp),row=i>=range[0]&&i<=range[1]?pool(sp,events,ss,k,w,limit,style):[{chord:sp.chord,cost:unary(sp.chord,sp,events,ss,k,w)+Style.unary(sp.chord,sp,k,style)}],cost=[],back=[];
    baseline+=row[0].cost+(originalPrev?edge(originalPrev,row[0].chord):0);originalPrev=row[0].chord;
    for(let j=0;j<row.length;j++){let best=Infinity,bestIndex=0;if(!i)best=0;else for(let l=0;l<prev.length;l++){const v=prev[l]+edge(pools[i-1][l].chord,row[j].chord);if(v<best){best=v;bestIndex=l;}}cost[j]=best+row[j].cost;back[j]=bestIndex;}
    pools.push(row);backs.push(back);prev=cost;if(i%8===7)yield {done:i+1,total:ss.length};
   }
   let j=prev.reduce((best,v,i)=>v<prev[best]?i:best,0),cost=prev[j];const result=Array(ss.length);
   for(let i=ss.length-1;i>=0;i--){result[i]=pools[i][j].chord;j=backs[i][j];}
-  return {seq:result,cost,baseline,changed:result.filter((c,i)=>signature(c)!==signature(seq[i])).length,weights:w,before:summary(seq,events),after:summary(result,events)};
+  return {seq:result,range:[...range],cost,baseline,changed:result.filter((c,i)=>signature(c)!==signature(seq[i])).length,weights:w,before:summary(seq,events),after:summary(result,events)};
  }
  function summary(seq,events){const ss=S.spans(seq);let matched=0,total=0,cost=0,weighted=0,unknown=0;
   for(const sp of ss){const a=S.contextual(ss,events,sp);matched+=a.matched;total+=a.total;cost+=a.cost;weighted+=a.weighted;unknown+=a.events.filter(e=>e.role==="unknown").reduce((n,e)=>n+e.duration,0);}

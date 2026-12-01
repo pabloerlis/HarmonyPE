@@ -1,5 +1,5 @@
 {
-  "version": "0.3.7",
+  "version": "0.3.8",
   "minHost": 5,
-  "notes": "Biblioteca offline de músicas de teste: Parabéns pra Você, Já Refulge a Glória Eterna, Ode à Alegria e Brilha, Brilha, Estrelinha. Melodia e harmonia editáveis."
+  "notes": "Estética musical e tema independentes, intensidade, rearmonização de acorde selecionado, intervalo de acordes ou música inteira. Prévia com contexto e proteção dos acordes fora da seleção."
 }
