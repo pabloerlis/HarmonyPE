@@ -9,5 +9,6 @@
  function split(start,duration,bar){const out=[];let t=start,end=start+duration;while(t<end){const room=Math.min(end-t,bar-t%bar);const f=figures.find(x=>x[0]<=room);const d=f?f[0]:room;out.push({start:t,duration:d,den:f?.[1]||0,dot:f?.[2]||0});t+=d;}return out;}
  function visibleParts(start,duration,bar,from,to){const a=Math.floor(from/bar)*bar;let t=Math.max(start,a);return split(t,Math.max(0,Math.min(start+duration,to)-t),bar).filter(f=>f.start+f.duration>from).map(f=>({...f,tieIn:f.start>start,tieOut:f.start+f.duration<start+duration}));}
  function meter(s){const [n,d]=s.split("/").map(Number);return [n,d,n*480*4/d];}
- const api={spell,midi,staff,split,visibleParts,meter};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.HarmonyScore=api;
+ function snap(t,from,to,step=120){return Math.max(from,Math.min(to-step,from+Math.round((t-from)/step)*step));}
+ const api={spell,midi,staff,split,visibleParts,meter,snap};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.HarmonyScore=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

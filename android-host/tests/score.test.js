@@ -15,3 +15,9 @@ assert.deepEqual(S.spans(seq).map(s=>s.start),Array.from({length:16},(_,i)=>i*12
 assert(seq.every(c=>c.beats===0.25));assert.equal(R.durationMs(.25,120),125);
 assert.deepEqual(S.normalize(melody,S.total(seq)),melody);
 console.log("Sixteenth-note chord grid: 16 distinct chords per 4/4 bar, melody retained.");
+
+assert.equal(Q.snap(59,0,1920),0);assert.equal(Q.snap(60,0,1920),120);assert.equal(Q.snap(1919,0,1920),1800);assert.equal(Q.snap(1510,1440,2880),1560);
+let moveSeq=T.extend([],1920);moveSeq=T.writeChord(moveSeq,0,240,R.chord(0,"")).seq;moveSeq=T.writeChord(moveSeq,480,240,R.chord(7,"7")).seq;
+const moved=T.moveChord(moveSeq,0,120);assert.equal(S.spanAt(S.spans(moved.seq),0).chord.label,"N.C.");assert.equal(S.spanAt(S.spans(moved.seq),120).chord.label,"C");assert.equal(S.spanAt(S.spans(moved.seq),480).chord.label,"G7");assert.equal(S.total(moved.seq),1920);
+assert.throws(()=>T.moveChord(moveSeq,0,480),/outro acorde/);const replaced=T.moveChord(moveSeq,0,480,null,null,true);assert.equal(S.spanAt(S.spans(replaced.seq),480).chord.label,"C");assert.equal(S.spanAt(S.spans(replaced.seq),0).chord.label,"N.C.");
+assert.deepEqual(S.normalize(melody,S.total(replaced.seq)),melody);console.log("Visual chord positioning: nearest grid, atomic move, overlap protection and melody invariance.");

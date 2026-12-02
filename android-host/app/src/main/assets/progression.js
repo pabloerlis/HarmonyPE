@@ -73,6 +73,7 @@
   const T=window.HarmonyTimeline;if(!T)throw Error("Editor indisponível.");
   if(kind==="extend"){if(!Number.isSafeInteger(detail.end)||detail.end<=S.total(seq)||detail.end-S.total(seq)>8*S.TPB)throw Error("Extensão inválida.");const next=T.extend(seq,detail.end);change(()=>{seq=next;});return;}
   if(kind==="note"){if(melodyDirty)throw Error("Salve ou descarte o rascunho de melodia em texto antes de editar.");const next=T.writeNote(seq,melodyEvents,detail.previous,detail.next);change(()=>{seq=next.seq;melodyEvents=next.melody;selected=S.spanAt(S.spans(seq),detail.next?.start??detail.previous?.start??0)?.index??selected;});return;}
+  if(kind==="moveChord"){if(detail.chord&&!safe(detail.chord))throw Error("Acorde inválido.");const next=T.moveChord(seq,detail.from,detail.to,detail.chord,detail.duration,detail.allowReplace===true);change(()=>{if(!original.length)original=clone(seq);seq=next.seq;selected=next.selected;});window.HarmonyProgressionAudio.load(seq[selected]);return;}
   if(kind==="chord"){const c=detail.chord;if(!safe(c))throw Error("Acorde inválido.");const next=T.writeChord(seq,detail.start,detail.duration,c);change(()=>{if(!original.length&&seq.some(c=>c.notes.length))original=clone(seq);seq=next.seq;selected=next.selected;});window.HarmonyProgressionAudio.load(seq[selected]);return;}
   throw Error("Operação desconhecida.");
  };

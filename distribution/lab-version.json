@@ -1,5 +1,5 @@
 {
-  "version": "0.3.10",
+  "version": "0.3.11",
   "minHost": 5,
-  "notes": "Partitura em tela cheia sem rolagem, um compasso por página; projeto em tela separada. Cifras em qualquer semicolcheia com duração independente e seleção precisa."
+  "notes": "Posicionamento visual das cifras por toque e arraste com aproximação à semicolcheia, prévia e cursor, deslocamento fino, mover por toque e proteção de sobreposição."
 }

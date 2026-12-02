@@ -68,3 +68,16 @@ body.score-screen #timelineChordHint{font-size:11px;margin:4px 0}
  body.score-screen #timelineEdit:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px;align-content:start}
  body.score-screen #timelineEdit .timeline-heading,body.score-screen #timelineEdit .timeline-actions{grid-column:1/-1}
 }
+
+/* Chord selection controls remain inside the paginated score. */
+body.score-screen #timelineCanvas{touch-action:none}
+#timelineCanvas [data-score-chord]{cursor:grab;touch-action:none}
+.score-selection{display:flex;flex:none;align-items:center;gap:4px;min-width:0;padding:3px;background:#ede4f5;border-radius:8px;color:#553475}
+.score-selection strong{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
+#studio-song .score-selection button{background:#fff;color:#553475;border:1px solid #d2bfdf;padding:4px 7px;min-height:35px;font-size:12px}
+#studio-song .score-selection button[aria-pressed=true]{background:#694887;color:white}
+@media (orientation:landscape) and (max-height:550px){
+ body.score-screen #studio-song .timeline-editor:not(:has(#timelineEdit:not([hidden]))){grid-template-rows:auto auto auto 1fr auto auto}
+ body.score-screen #scoreSelection{grid-column:2;grid-row:5}
+ body.score-screen #timelineHelp{grid-row:6}
+}
