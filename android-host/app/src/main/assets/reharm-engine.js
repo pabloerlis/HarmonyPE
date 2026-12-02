@@ -57,7 +57,7 @@
   }
   return out;
  }
- const beatValues=[0.5,1,2,3,4,6,8];
+ const beatValues=[0.25,0.5,0.75,1,1.5,2,3,4,6,8];
  const normalizeBeats=n=>Number.isFinite(n)&&n>0&&n<=8&&Math.round(n*480)>=1?Math.round(n*480)/480:2;
  const normalizeBpm=n=>Number.isFinite(n)?Math.min(200,Math.max(40,Math.round(n))):92;
  const durationMs=(beats,bpm)=>60000*normalizeBeats(beats)/normalizeBpm(bpm);

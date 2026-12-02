@@ -1,5 +1,5 @@
 {
-  "version": "0.3.9",
+  "version": "0.3.10",
   "minHost": 5,
-  "notes": "Editor de partitura com claves de sol e fá, cifras, figuras, compassos e edição direta. Ferramentas avançadas recolhidas."
+  "notes": "Partitura em tela cheia sem rolagem, um compasso por página; projeto em tela separada. Cifras em qualquer semicolcheia com duração independente e seleção precisa."
 }

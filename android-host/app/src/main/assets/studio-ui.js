@@ -4,7 +4,7 @@
  let current="song",scrolls={},messageTimer=null;
  function show(id){if(!tabs.some(t=>t.dataset.studioTab===id))return;scrolls[current]=window.scrollY;current=id;
   for(const p of panels)p.hidden=p.dataset.studioPanel!==id;for(const t of tabs)t.setAttribute("aria-current",t.dataset.studioTab===id?"page":"false");
-  $("studioMenu").open=false;window.scrollTo(0,scrolls[id]||0);sync();if(id==="analysis")window.harmonyGeometryProgressionChanged?.();if(id==="song")window.harmonyTimelineChanged?.();}
+  $("studioMenu").open=false;document.body.classList.toggle("score-screen",id==="song");document.querySelector(".studio-header h1").textContent=({song:"Partitura",project:"Música",reharm:"Rearmonização",analysis:"Análise",chords:"Acordes"})[id]||"HarmonyPE";window.scrollTo(0,scrolls[id]||0);sync();if(id==="analysis")window.harmonyGeometryProgressionChanged?.();if(id==="song")window.harmonyTimelineChanged?.();}
  function sync(){const p=window.harmonyGeometryProgressions?.()||{current:[],selected:-1},c=p.current[p.selected],title=$("songTitle").value.trim();
   $("studioNow").textContent=title|| (p.current.length?"Música sem título":"Nenhuma música");
   $("studioSelected").textContent=c?(p.selected+1)+" · "+c.label:"Nenhum acorde";
@@ -28,5 +28,5 @@
  $("inspectToggle").addEventListener("click",()=>{$("studioMenu").open=false;});
  $("queueOpen").addEventListener("click",()=>{$("studioMenu").open=false;});
  const msg=$("progMessage"),observer=new MutationObserver(()=>{const text=msg.textContent;if(!text||text.startsWith("Ouvindo "))return;const banner=$("studioMessage");banner.textContent=text;banner.hidden=false;if(messageTimer)clearTimeout(messageTimer);messageTimer=setTimeout(()=>{banner.hidden=true;},4500);});observer.observe(msg,{childList:true,characterData:true,subtree:true});
- window.harmonyStudioChanged=sync;sync();
+ window.harmonyStudioChanged=sync;document.body.classList.add("score-screen");window.harmonyShowScore=()=>show("song");sync();
 })();
