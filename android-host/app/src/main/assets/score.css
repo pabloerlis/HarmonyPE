@@ -1,0 +1,23 @@
+/* Partitura é a área principal; os painéis antigos ficam disponíveis no menu. */
+.studio-header h1{font-size:25px}
+.score-menu{display:grid;gap:6px;margin:8px 0}.score-menu button{text-align:left}
+.score-project,.score-advanced{margin:8px 0;border:1px solid #435565;border-radius:10px;padding:9px 12px}.score-project>summary,.score-advanced>summary{cursor:pointer;font-size:13px;color:#d4dbe4}
+#studio-song .studio-hero{padding:8px;background:transparent;border:0}
+#studio-song .timeline-editor{background:#f5f2f0!important;color:#23242b;border:1px solid #d9d4d1;padding:10px!important;margin:12px 0!important;border-radius:16px}
+.score-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0 12px;font-size:16px}.score-title span{font-size:12px;white-space:nowrap;color:#5d5665}
+.score-toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#fff;border-radius:12px;padding:5px}
+#studio-song .score-toolbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:3px;font-size:11px;background:none;color:#302a36;border:0;padding:5px 0}
+.score-toolbar button span{font-size:22px;line-height:1.1;font-weight:600}
+#studio-song .score-toolbar button[aria-pressed=true],#studio-song #scorePlay{background:#e8dcf5;color:#553475}
+#studio-song .timeline-controls button,#studio-song .timeline-controls select{background:white;color:#302a36;border-color:#d2ccd6;min-height:42px}
+#studio-song .timeline-controls label{color:#62586c}
+.score-options label{flex:1}.score-options button{align-self:end;font-size:12px!important}
+#studio-song .timeline-scroll{background:white;border:1px solid #e1dce2;border-radius:12px;min-height:310px}
+#timelineCanvas{min-width:100%;max-width:none;max-height:none;display:block}
+#studio-song #timelineHelp,#studio-song #timelineStatus{color:#5c5368;font-size:12px}
+#studio-song .timeline-edit{background:#fff;color:#23242b;border-color:#d2ccd6}
+#studio-song .timeline-edit label{color:#5c5368}#studio-song .timeline-edit input,#studio-song .timeline-edit select{background:#f7f5f8;color:#23242b;border-color:#d2ccd6}
+#studio-song .timeline-edit button{background:#f1ecf5;color:#332840;border-color:#d2ccd6}#studio-song .timeline-edit .studio-primary{background:#694887;color:white;border-color:#694887}#studio-song .timeline-edit #timelineDelete{color:#a62439}
+body:has(#studio-song:not([hidden])) .studio-nav{display:none}
+body:has(#studio-song:not([hidden])) .studio-transport{border-top:0}
+@media(min-width:600px){#studio-song .timeline-scroll{min-height:330px}}

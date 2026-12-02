@@ -1,5 +1,5 @@
 {
-  "version": "0.3.8",
+  "version": "0.3.9",
   "minHost": 5,
-  "notes": "Estética musical e tema independentes, intensidade, rearmonização de acorde selecionado, intervalo de acordes ou música inteira. Prévia com contexto e proteção dos acordes fora da seleção."
+  "notes": "Editor de partitura com claves de sol e fá, cifras, figuras, compassos e edição direta. Ferramentas avançadas recolhidas."
 }

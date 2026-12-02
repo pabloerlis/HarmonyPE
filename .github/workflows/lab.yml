@@ -47,6 +47,8 @@ jobs:
           node android-host/tests/studio.test.js
           node --check android-host/app/src/main/assets/timeline-ui.js
           node android-host/tests/timeline.test.js
+          node --check android-host/app/src/main/assets/score-model.js
+          node android-host/tests/score.test.js
       - name: Test optional models
         run: |
           node android-host/tests/style-integration.test.js
